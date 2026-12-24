@@ -1,0 +1,77 @@
+[
+  {
+    "name": "BW Dolce",
+    "source": "https://www.belgradewaterfront.com/en/properties/dolce/",
+    "levels": 21,
+    "foot": [
+      [
+        [
+          -189.72,
+          332.43
+        ],
+        [
+          -213.26,
+          190.08
+        ],
+        [
+          -193.14,
+          186.71
+        ],
+        [
+          -169.91,
+          329.67
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "BW Bella",
+    "source": "https://www.belgradewaterfront.com/en/properties/bella/",
+    "levels": 20,
+    "foot": [
+      [
+        [
+          -139.72,
+          280.01
+        ],
+        [
+          -52.39,
+          211.9
+        ],
+        [
+          -42.86,
+          226.03
+        ],
+        [
+          -128.67,
+          294.16
+        ]
+      ]
+    ]
+  },
+  {
+    "name": "BW Bonaca",
+    "source": "https://www.belgradewaterfront.com/en/properties/bw-bonaca/",
+    "levels": 20,
+    "foot": [
+      [
+        [
+          -179.44,
+          142.51
+        ],
+        [
+          -167.96,
+          126.25
+        ],
+        [
+          -89.37,
+          181.48
+        ],
+        [
+          -100.54,
+          197.14
+        ]
+      ]
+    ]
+  }
+]

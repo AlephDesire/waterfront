@@ -1,0 +1,114 @@
+[
+ [
+  "redqueen",
+  "Red Queen · терраса",
+  "street",
+  73,
+  "day"
+ ],
+ [
+  "maxi",
+  "MAXI · Quartet 2",
+  "street",
+  48,
+  "day"
+ ],
+ [
+  "pub",
+  "Harat’s Irish Pub",
+  "street",
+  99,
+  "amber"
+ ],
+ [
+  "garden",
+  "Терраса Cotto",
+  "street",
+  80,
+  "amber"
+ ],
+ [
+  "sava",
+  "Панорама с Савы",
+  "cruise",
+  4,
+  "dusk"
+ ],
+ [
+  "terrace",
+  "Jamie’s Italian",
+  "street",
+  0,
+  "amber"
+ ],
+ [
+  "air",
+  "Вид с высоты",
+  "street",
+  9,
+  "amber"
+ ],
+ [
+  "shore",
+  "Прогулка у Kula",
+  "walk",
+  4,
+  "amber"
+ ],
+ [
+  "glow",
+  "Окна Residences",
+  "street",
+  10,
+  "dusk"
+ ],
+ [
+  "promenade",
+  "Coffeedream",
+  "street",
+  1,
+  "amber"
+ ],
+ [
+  "kula",
+  "Терраса у Kula",
+  "street",
+  3,
+  "amber"
+ ],
+ [
+  "evening",
+  "Cotto",
+  "street",
+  19,
+  "dusk"
+ ],
+ [
+  "detail",
+  "Балконы",
+  "street",
+  8,
+  "day"
+ ],
+ [
+  "mall",
+  "Вход в Galerija",
+  "street",
+  5,
+  "day"
+ ],
+ [
+  "boulevard",
+  "Бульвар",
+  "street",
+  6,
+  "day"
+ ],
+ [
+  "station",
+  "Савская площадь",
+  "street",
+  7,
+  "day"
+ ]
+]

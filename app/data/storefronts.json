@@ -1,0 +1,1812 @@
+[
+ {
+  "key": "kafeterija",
+  "bid": "w528243518",
+  "title": "Kafeterija",
+  "fromXZ": [
+   -59.827,
+   -400.454
+  ],
+  "toXZ": [
+   -63.019,
+   -388.471
+  ],
+  "view": 11,
+  "accuracy": "photo",
+  "color": "304451",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.155,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/Kafeterija_Belgrade_Waterfront_1-min.jpg",
+  "placeID": "bw-kafeterija-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/kafeterija/",
+  "summer": {
+   "n": 3,
+   "cloth": 16381155,
+   "cover": "square",
+   "depth": 4.53,
+   "woven": true,
+   "top": 16381155,
+   "round": true,
+   "olive": 4936021,
+   "boxes": 4804694
+  }
+ },
+ {
+  "key": "red-queen",
+  "bid": "w528243518",
+  "title": "Red Queen",
+  "fromXZ": [
+   -62.05,
+   -346.598
+  ],
+  "toXZ": [
+   -53.817,
+   -329.474
+  ],
+  "view": 12,
+  "accuracy": "photo",
+  "color": "263133",
+  "tile": 2,
+  "height": 4.32,
+  "depth": 1.11,
+  "photo": "https://www.gdecemo.rs/images/company/large/66606117_3077127552299247_4082069602543075328_n-dSHn.jpg",
+  "placeID": "bw-red-queen-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/red-queen/",
+  "summer": {
+   "n": 4,
+   "woven": true,
+   "seat": 10054729,
+   "round": true
+  }
+ },
+ {
+  "key": "coffeedream",
+  "bid": "w528243518",
+  "title": "Coffeedream",
+  "fromXZ": [
+   -56.225,
+   -314.075
+  ],
+  "toXZ": [
+   -71.488,
+   -309.993
+  ],
+  "view": 1,
+  "accuracy": "photo",
+  "color": "283636",
+  "tile": 0,
+  "height": 3.67,
+  "depth": 0.163,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2023/06/Basta-Coffeedream-kafica-u-Beogradu-na-vodi-1.jpg",
+  "placeID": "bw-coffeedream-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/coffeedream-residences/",
+  "summer": {
+   "n": 3,
+   "cloth": 14139289,
+   "cover": "square",
+   "depth": 4.53,
+   "woven": true,
+   "seat": 12887168,
+   "boxes": 4407358,
+   "top": 3684406,
+   "round": true
+  }
+ },
+ {
+  "key": "jamies",
+  "bid": "w528243518",
+  "title": "Jamie’s Italian",
+  "fromXZ": [
+   -72.647,
+   -309.683
+  ],
+  "toXZ": [
+   -85.206,
+   -306.325
+  ],
+  "view": 0,
+  "accuracy": "photo",
+  "color": "31302c",
+  "tile": 2,
+  "height": 3.71,
+  "depth": 0.163,
+  "photo": "https://www.suncobranizarestorane.com/fileadmin/_processed_/4/e/csm_union-drvo-referenca-jamies-2_8a1f31314f.webp",
+  "placeID": "bw-jamies-italian-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/jamies-italian/",
+  "summer": {
+   "n": 3,
+   "cloth": 6574154,
+   "cover": "square",
+   "depth": 4.53,
+   "boxes": 8410694,
+   "olive": 16381155,
+   "seat": 8869701,
+   "flowers": true
+  }
+ },
+ {
+  "key": "jamies",
+  "bid": "w528243518",
+  "title": "Jamie’s Italian",
+  "fromXZ": [
+   -86.451,
+   -305.113
+  ],
+  "toXZ": [
+   -90.525,
+   -291.719
+  ],
+  "view": 0,
+  "accuracy": "photo",
+  "color": "31302c",
+  "tile": 2,
+  "height": 3.71,
+  "depth": 0.163,
+  "photo": "https://www.suncobranizarestorane.com/fileadmin/_processed_/4/e/csm_union-drvo-referenca-jamies-2_8a1f31314f.webp",
+  "placeID": "bw-jamies-italian-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/jamies-italian/"
+ },
+ {
+  "key": "buddha-bar",
+  "bid": "w528243518",
+  "title": "Buddha-Bar",
+  "fromXZ": [
+   -93.872,
+   -280.717
+  ],
+  "toXZ": [
+   -99.722,
+   -261.487
+  ],
+  "view": 13,
+  "accuracy": "photo",
+  "color": "2e2925",
+  "tile": 5,
+  "height": 3.8,
+  "depth": 1.13,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/galerija-feel-1K9A9481.jpg",
+  "placeID": "bw-buddha-bar-beograd-528243518",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/buddha-bar/",
+  "summer": {
+   "n": 4,
+   "cloth": 15062707,
+   "cover": "square",
+   "depth": 4.53,
+   "awning": 3749425,
+   "seat": 13941144,
+   "boxes": 2631203,
+   "round": true
+  }
+ },
+ {
+  "key": "kadena",
+  "bid": "w777469775",
+  "title": "KADENA Sotheby’s",
+  "fromXZ": [
+   -45.17,
+   -229.983
+  ],
+  "toXZ": [
+   -55.109,
+   -229.905
+  ],
+  "view": 2,
+  "accuracy": "photo",
+  "color": "161e38",
+  "tile": -1,
+  "height": 4.27,
+  "depth": 0.26,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/6O5A6966_HiRess-JPEG-1536x1025-2.jpg",
+  "placeID": "bw-kadena-sothebys-international-realty-777469775",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/kadena-sothebys-international-realty/"
+ },
+ {
+  "key": "kadena",
+  "bid": "w777469775",
+  "title": "KADENA Sotheby’s",
+  "fromXZ": [
+   -34.91,
+   -230.064
+  ],
+  "toXZ": [
+   -44.68,
+   -229.987
+  ],
+  "view": 2,
+  "accuracy": "photo",
+  "color": "161e38",
+  "tile": -1,
+  "height": 4.27,
+  "depth": 0.26,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/6O5A6966_HiRess-JPEG-1536x1025-2.jpg",
+  "placeID": "bw-kadena-sothebys-international-realty-777469775",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/kadena-sothebys-international-realty/"
+ },
+ {
+  "key": "xyz",
+  "bid": "w542341429",
+  "title": "XYZ",
+  "fromXZ": [
+   -309.001,
+   142.506
+  ],
+  "toXZ": [
+   -318.403,
+   155.329
+  ],
+  "view": 14,
+  "accuracy": "plan",
+  "color": "16191c",
+  "tile": 1,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/xyz/XYZ_beli.png",
+  "placeID": "g-xyz",
+  "source": "https://www.galerijabelgrade.com/sr/shop/xyz"
+ },
+ {
+  "key": "miamaya",
+  "bid": "w542341429",
+  "title": "MiaMaya",
+  "fromXZ": [
+   -317.487,
+   157.407
+  ],
+  "toXZ": [
+   -331.138,
+   177.024
+  ],
+  "view": 15,
+  "accuracy": "plan",
+  "color": "292929",
+  "tile": 1,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/miamaya/MIA-MAYA_beli.png",
+  "placeID": "g-miamaya",
+  "source": "https://www.galerijabelgrade.com/sr/shop/miamaya"
+ },
+ {
+  "key": "malo-ribarsko-selo",
+  "bid": "w542341429",
+  "title": "Malo ribarsko selo",
+  "fromXZ": [
+   -334.726,
+   181.72
+  ],
+  "toXZ": [
+   -348.301,
+   200.657
+  ],
+  "view": 16,
+  "accuracy": "plan",
+  "color": "282921",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/malo-ribarsko-selo/MALO-RIBARSKO-SELO_crni.png",
+  "placeID": "g-malo-ribarsko-selo",
+  "source": "https://www.galerijabelgrade.com/sr/dine/malo-ribarsko-selo",
+  "summer": {
+   "n": 5,
+   "cloth": 16381155,
+   "cover": "square",
+   "depth": 4.53,
+   "seat": 4282433,
+   "top": 16381155
+  }
+ },
+ {
+  "key": "cross",
+  "bid": "w542341429",
+  "title": "Cross",
+  "fromXZ": [
+   -349.291,
+   202.039
+  ],
+  "toXZ": [
+   -356.225,
+   211.711
+  ],
+  "view": 17,
+  "accuracy": "photo",
+  "color": "d7d2c8",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/cross/CROSS_beli.png",
+  "photo": "https://www.uniondrvoadria.com/fileadmin/user_upload/reference/restoran-cross-waterfront/Cross_basta_2.jpg",
+  "placeID": "g-cross",
+  "source": "https://www.galerijabelgrade.com/sr/dine/cross",
+  "summer": {
+   "n": 4,
+   "depth": 2.99,
+   "seat": 5461063,
+   "top": 3684406,
+   "woven": true
+  }
+ },
+ {
+  "key": "w-contemporary-japanese-cuisine",
+  "bid": "w542341429",
+  "title": "W • Contemporary Japanese",
+  "fromXZ": [
+   -356.399,
+   211.954
+  ],
+  "toXZ": [
+   -366.304,
+   225.771
+  ],
+  "view": 18,
+  "accuracy": "plan",
+  "color": "4a3831",
+  "tile": 5,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/w-contemporary-japanese-cuisine/W-SUSHI.png",
+  "placeID": "g-w-contemporary-japanese-cuisine",
+  "source": "https://www.galerijabelgrade.com/sr/dine/w-contemporary-japanese-cuisine",
+  "summer": {
+   "n": 5,
+   "pergola": 12627342,
+   "depth": 3.3,
+   "seat": 9856827,
+   "top": 13280632
+  }
+ },
+ {
+  "key": "cotto",
+  "bid": "w542341429",
+  "title": "Cotto",
+  "fromXZ": [
+   -369.226,
+   230.551
+  ],
+  "toXZ": [
+   -376.178,
+   240.331
+  ],
+  "view": 19,
+  "accuracy": "photo",
+  "color": "754b32",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "photo": "https://www.cotto.rs/gallery/cotto_restaurant_2.jpg",
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/cotto/COTTO_beli.png",
+  "placeID": "g-cotto",
+  "source": "https://www.galerijabelgrade.com/sr/dine/cotto",
+  "summer": {
+   "n": 4,
+   "depth": 3.41,
+   "seat": 11426361,
+   "boxes": 4601653,
+   "woven": true,
+   "pergola": 3684406
+  }
+ },
+ {
+  "key": "giulia",
+  "bid": "w542341429",
+  "title": "Giulia",
+  "fromXZ": [
+   -381.807,
+   243.73
+  ],
+  "toXZ": [
+   -387.633,
+   251.919
+  ],
+  "view": 20,
+  "accuracy": "photo",
+  "color": "964331",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/giulia/GIULIA_beli.png",
+  "placeID": "g-giulia",
+  "source": "https://www.galerijabelgrade.com/sr/dine/giulia",
+  "photo": "https://n1info.rs/media/original_images/2025/8/1754567810_7I5A4564_copy.jpg",
+  "summer": {
+   "n": 3,
+   "depth": 3.23,
+   "seat": 8948035,
+   "pad": 13529139,
+   "top": 16381155,
+   "awning": 5470036,
+   "boxes": 3684406
+  }
+ },
+ {
+  "key": "kolo",
+  "bid": "w542341429",
+  "title": "Kolo",
+  "fromXZ": [
+   -387.98,
+   252.408
+  ],
+  "toXZ": [
+   -393.777,
+   260.556
+  ],
+  "view": 21,
+  "accuracy": "plan",
+  "color": "2d2c28",
+  "tile": 5,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/kolo/KOLO_beli.png",
+  "placeID": "g-kolo",
+  "source": "https://www.galerijabelgrade.com/sr/dine/kolo",
+  "summer": {
+   "n": 3,
+   "depth": 3.1,
+   "pad": 16381155,
+   "awning": 16381155,
+   "boxes": 4407358
+  }
+ },
+ {
+  "key": "miya",
+  "bid": "w542341429",
+  "title": "MIYA",
+  "fromXZ": [
+   -407.844,
+   279.642
+  ],
+  "toXZ": [
+   -412.834,
+   286.768
+  ],
+  "view": 4,
+  "accuracy": "photo",
+  "color": "f0ebdc",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/miya/MIYA_beli.png",
+  "placeID": "g-miya",
+  "source": "https://www.galerijabelgrade.com/sr/dine/miya",
+  "photo": "https://n1info.rs/media/original_images/2025/8/1754560414_7I5A4633_copy.jpg",
+  "summer": {
+   "n": 3,
+   "depth": 3.28,
+   "seat": 14731681,
+   "top": 16381155,
+   "pergola": 16381155,
+   "woven": true,
+   "round": true
+  }
+ },
+ {
+  "key": "momi-crazy-fish",
+  "bid": "w542341429",
+  "title": "Momi Crazy Fish",
+  "fromXZ": [
+   -413.178,
+   287.26
+  ],
+  "toXZ": [
+   -418.139,
+   294.346
+  ],
+  "view": 22,
+  "accuracy": "plan",
+  "color": "343333",
+  "tile": 0,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/momi-crazy-fish/MOMI_beli.png",
+  "placeID": "g-momi-crazy-fish",
+  "source": "https://www.galerijabelgrade.com/sr/dine/momi-crazy-fish",
+  "summer": {
+   "n": 2,
+   "cloth": 16381155,
+   "cover": "square",
+   "depth": 4.53,
+   "seat": 3684406,
+   "top": 16381155,
+   "round": true,
+   "boxes": 4407358
+  }
+ },
+ {
+  "key": "avenia",
+  "bid": "w542341429",
+  "title": "Avenia",
+  "fromXZ": [
+   -423.388,
+   304.345
+  ],
+  "toXZ": [
+   -430.908,
+   315.916
+  ],
+  "view": 23,
+  "accuracy": "photo",
+  "color": "dad6cd",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/avenia/AVENIA_beli.png",
+  "photo": "https://www.kudaveceras.rs/slike/offers/1615370861-restoran-avenue-04.jpg",
+  "placeID": "g-avenia",
+  "source": "https://www.galerijabelgrade.com/sr/dine/avenia",
+  "summer": {
+   "n": 4,
+   "depth": 3.22,
+   "seat": 3247753,
+   "boxes": 16381155,
+   "top": 16381155,
+   "round": true
+  }
+ },
+ {
+  "key": "shangri-la-sushi",
+  "bid": "w542341429",
+  "title": "Shangri La sushi",
+  "fromXZ": [
+   -431.399,
+   316.671
+  ],
+  "toXZ": [
+   -437.829,
+   326.565
+  ],
+  "view": 24,
+  "accuracy": "plan",
+  "color": "372b2a",
+  "tile": 5,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/shangri-la-sushi/SHANGRILA-SUSHI_beli.png",
+  "placeID": "g-shangri-la-sushi",
+  "source": "https://www.galerijabelgrade.com/sr/dine/shangri-la-sushi",
+  "summer": {
+   "n": 4,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "supreme-steak-house",
+  "bid": "w542341429",
+  "title": "Supreme Steak House",
+  "fromXZ": [
+   -438.634,
+   327.741
+  ],
+  "toXZ": [
+   -445.368,
+   337.187
+  ],
+  "view": 25,
+  "accuracy": "plan",
+  "color": "211f1f",
+  "tile": 5,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/supreme-steak-house/STEAK-SUPREME_beli.png",
+  "placeID": "g-supreme-steak-house",
+  "source": "https://www.galerijabelgrade.com/sr/dine/supreme-steak-house",
+  "summer": {
+   "n": 3,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "jelica",
+  "bid": "w542341429",
+  "title": "Jelica",
+  "fromXZ": [
+   -445.891,
+   337.92
+  ],
+  "toXZ": [
+   -450.477,
+   344.352
+  ],
+  "view": 26,
+  "accuracy": "photo",
+  "color": "865534",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/jelica/JELICA_beli.png",
+  "photo": "https://www.011info.com/uploads/Firma/2026/03/09/67328/1.jpg",
+  "placeID": "g-jelica",
+  "source": "https://www.galerijabelgrade.com/sr/dine/jelica",
+  "summer": {
+   "n": 2,
+   "depth": 2.7,
+   "awning": 16381155,
+   "seat": 7356722
+  }
+ },
+ {
+  "key": "tisi",
+  "bid": "w542341429",
+  "title": "TISI",
+  "fromXZ": [
+   -450.999,
+   345.085
+  ],
+  "toXZ": [
+   -460.752,
+   358.764
+  ],
+  "view": 27,
+  "accuracy": "photo",
+  "color": "202222",
+  "tile": 2,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/tisi/TISI_beli.png",
+  "photo": "https://bg-gallery.s3.amazonaws.com/django-summernote/2025-04-16/96a8d237-1f18-48c5-abd1-04c800a29a67.jpeg",
+  "placeID": "g-tisi",
+  "source": "https://www.galerijabelgrade.com/sr/dine/tisi",
+  "summer": {
+   "n": 4,
+   "cloth": 4407358,
+   "cover": "square",
+   "depth": 4.53,
+   "seat": 3684406,
+   "boxes": 11315615,
+   "flowers": true,
+   "awning": 4407358
+  }
+ },
+ {
+  "key": "bottega-restaurant",
+  "bid": "w542341429",
+  "title": "Bottega Restaurant",
+  "fromXZ": [
+   -468.139,
+   361.115
+  ],
+  "toXZ": [
+   -477.375,
+   374.425
+  ],
+  "view": 28,
+  "accuracy": "plan",
+  "color": "493128",
+  "tile": 5,
+  "height": 5.08,
+  "depth": 0.51,
+  "markURL": "https://bg-gallery.s3.amazonaws.com/resident_logo/bottega-restaurant/BOTTEGA_beli.png",
+  "placeID": "g-bottega-restaurant",
+  "source": "https://www.galerijabelgrade.com/sr/dine/bottega-restaurant",
+  "summer": {
+   "n": 5,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "bank",
+  "bid": "w708474051",
+  "title": "UniCredit Bank",
+  "fromXZ": [
+   89.955,
+   -11.046
+  ],
+  "toXZ": [
+   82.845,
+   -15.954
+  ],
+  "view": 29,
+  "accuracy": "photo",
+  "color": "efe6d9",
+  "tile": -1,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2023/07/UniCredit-Bank-1.jpg",
+  "placeID": "bw-unicredit-bank-708474051",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/unicredit-bank/"
+ },
+ {
+  "key": "eurodom",
+  "bid": "w585508426",
+  "title": "EURODOM",
+  "fromXZ": [
+   98.613,
+   -135.144
+  ],
+  "toXZ": [
+   98.247,
+   -143.436
+  ],
+  "view": 30,
+  "accuracy": "photo",
+  "color": "735c50",
+  "tile": -1,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2023/05/EURODOM-eksterijer-prodavnice-1.jpg",
+  "placeID": "bw-eurodom-tile-style-585508426",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/eurodom-tile-style/"
+ },
+ {
+  "key": "flower",
+  "bid": "w609544182",
+  "title": "Flower Room",
+  "fromXZ": [
+   -3.232,
+   -285.57
+  ],
+  "toXZ": [
+   -3.188,
+   -291.87
+  ],
+  "view": 31,
+  "accuracy": "photo",
+  "color": "b7926d",
+  "tile": -1,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/4-2-3.jpg",
+  "placeID": "bw-flower-room-609544182",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/flower-room/"
+ },
+ {
+  "key": "vip",
+  "bid": "w609544186",
+  "title": "VIP Menjačnice",
+  "fromXZ": [
+   -55.43,
+   -258.0
+  ],
+  "toXZ": [
+   -48.53,
+   -258.0
+  ],
+  "view": 32,
+  "accuracy": "photo",
+  "color": "efefeb",
+  "tile": -1,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/bw-vip-menjacnice-002.jpg",
+  "placeID": "bw-vip-menjacnice-609544186",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/vip-exchange-office/"
+ },
+ {
+  "key": "fofa",
+  "bid": "w769134711",
+  "title": "ФОФА",
+  "fromXZ": [
+   159.743,
+   -432.407
+  ],
+  "toXZ": [
+   162.657,
+   -437.793
+  ],
+  "view": 33,
+  "accuracy": "photo",
+  "color": "829992",
+  "tile": 4,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2024/08/fofa-pite-store-min-1.jpg",
+  "placeID": "bw-fofa-bakery-769134711",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/fofa-bakery/",
+  "summer": {
+   "n": 1,
+   "span": 3.2,
+   "shift": 1.12,
+   "depth": 3.49,
+   "seat": 3684406,
+   "cover": "round",
+   "cloth": 3684406
+  }
+ },
+ {
+  "key": "baget3",
+  "bid": "w1198786568",
+  "title": "Baget & Co.",
+  "fromXZ": [
+   150.628,
+   288.822
+  ],
+  "toXZ": [
+   154.352,
+   282.478
+  ],
+  "view": 34,
+  "accuracy": "photo",
+  "color": "e6ded2",
+  "tile": 4,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/09/baget-and-co-3-u-beogradu-na-vodi.jpeg_.webp",
+  "shade": 2,
+  "placeID": "bw-baget-co-1198786568",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/baget-and-co-3/",
+  "summer": {
+   "n": 2,
+   "awning": 16381155,
+   "depth": 2.11,
+   "seat": 16381155,
+   "top": 16381155
+  }
+ },
+ {
+  "key": "cq",
+  "bid": "w1120767024",
+  "title": "Coffeedream • Quartet",
+  "fromXZ": [
+   272.961,
+   92.164
+  ],
+  "toXZ": [
+   277.399,
+   84.656
+  ],
+  "view": 35,
+  "accuracy": "photo",
+  "color": "454b49",
+  "tile": 0,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/06/coffeedream-eksterijer_-1.webp",
+  "placeID": "bw-coffeedream-1120767024",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/coffeedream-quartet/",
+  "summer": {
+   "n": 2,
+   "cloth": 15322264,
+   "cover": "square",
+   "depth": 4.53,
+   "woven": true,
+   "pad": 2249606,
+   "boxes": 4407358
+  }
+ },
+ {
+  "key": "casa",
+  "bid": "w585508423",
+  "title": "La Casa de Caffè",
+  "fromXZ": [
+   93.675,
+   -161.584
+  ],
+  "toXZ": [
+   93.345,
+   -169.076
+  ],
+  "view": 36,
+  "accuracy": "photo",
+  "color": "202221",
+  "tile": 0,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/la-casa-de-caffe-06-640x480-1.jpg",
+  "placeID": "bw-la-casa-de-caffe-585508423",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/la-casa-de-caffe/",
+  "summer": {
+   "n": 2,
+   "pergola": 3684406,
+   "woven": true,
+   "depth": 2.96,
+   "seat": 3684406,
+   "boxes": 4474434
+  }
+ },
+ {
+  "key": "mon",
+  "bid": "w1120767024",
+  "title": "Mon Bistro",
+  "fromXZ": [
+   210.265,
+   68.051
+  ],
+  "toXZ": [
+   217.075,
+   72.049
+  ],
+  "view": 37,
+  "accuracy": "photo",
+  "color": "26282a",
+  "tile": 2,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/02/mon-bistro-beograd-eksterijer_-1-scaled.jpg",
+  "placeID": "bw-mon-bistro-1120767024",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/mon-bistro-belgrade/",
+  "summer": {
+   "n": 3,
+   "woven": true,
+   "depth": 2.52,
+   "seat": 5261633,
+   "top": 3684406,
+   "boxes": 3684406
+  }
+ },
+ {
+  "key": "lulu",
+  "bid": "w1030679142",
+  "title": "LULU Bakery",
+  "fromXZ": [
+   -6.196,
+   -36.937
+  ],
+  "toXZ": [
+   -12.764,
+   -34.743
+  ],
+  "view": 38,
+  "accuracy": "photo",
+  "color": "3e4649",
+  "tile": 4,
+  "height": 3.55,
+  "depth": 0.46,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2023/08/LULU-u-Beogradu-na-vodi-2.jpg",
+  "placeID": "bw-lulu-bakery-1030679142",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/lulu-bakery/",
+  "summer": {
+   "n": 2,
+   "depth": 2.17,
+   "round": true,
+   "seat": 4407358
+  }
+ },
+ {
+  "key": "maelia",
+  "bid": "w1089718596",
+  "title": "Maelia • Sole",
+  "fromXZ": [
+   -108.161,
+   344.196
+  ],
+  "toXZ": [
+   -114.799,
+   349.264
+  ],
+  "view": 39,
+  "accuracy": "photo",
+  "color": "f0f3f5",
+  "tile": -1,
+  "height": 3.54,
+  "depth": 0.5,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2024/09/Apoteka-Maelia_Belgrade-Waterfront_across-the-street-min.jpg",
+  "placeID": "bw-maelia-1089718596",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/maelia-apoteka/"
+ },
+ {
+  "key": "intesa",
+  "bid": "w1030679142",
+  "title": "Banca Intesa",
+  "fromXZ": [
+   2.301,
+   -39.776
+  ],
+  "toXZ": [
+   -5.101,
+   -37.304
+  ],
+  "view": 40,
+  "accuracy": "photo",
+  "color": "f6f7f1",
+  "tile": -1,
+  "height": 3.54,
+  "depth": 0.5,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/Banca-Intesa-Beograd-na-vodi-1536x1024-1.jpg",
+  "placeID": "bw-banca-intesa-1030679142",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/banca-intesa/"
+ },
+ {
+  "key": "sloj",
+  "bid": "w954723109",
+  "title": "SLOJ Bistro & Bakery",
+  "fromXZ": [
+   75.628,
+   49.361
+  ],
+  "toXZ": [
+   78.092,
+   41.959
+  ],
+  "view": 41,
+  "accuracy": "photo",
+  "color": "988569",
+  "tile": 4,
+  "height": 3.54,
+  "depth": 0.5,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/11/sloj-bistro-and-bakery-u-bw-aurora.jpg.jpg",
+  "placeID": "bw-sloj-bistro-bakery-954723109",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/sloj-bistro-and-bakery/",
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "tabac",
+  "bid": "w585508423",
+  "title": "Tabacalera",
+  "fromXZ": [
+   96.276,
+   -221.168
+  ],
+  "toXZ": [
+   96.044,
+   -226.432
+  ],
+  "view": 42,
+  "accuracy": "photo",
+  "color": "333c3d",
+  "tile": 5,
+  "height": 3.54,
+  "depth": 0.5,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/Tabacalera-prodavnica-Belgrade-Waterfront-min.jpg",
+  "placeID": "bw-tabacalera-585508423",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/tabacalera/"
+ },
+ {
+  "key": "tabac",
+  "bid": "w585508423",
+  "title": "Tabacalera",
+  "fromXZ": [
+   95.867,
+   -227.214
+  ],
+  "toXZ": [
+   90.673,
+   -226.986
+  ],
+  "view": 42,
+  "accuracy": "photo",
+  "color": "333c3d",
+  "tile": 5,
+  "height": 3.54,
+  "depth": 0.5,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/Tabacalera-prodavnica-Belgrade-Waterfront-min.jpg",
+  "placeID": "bw-tabacalera-585508423",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/tabacalera/"
+ },
+ {
+  "key": "sales",
+  "bid": "w528243518",
+  "title": "BW Sales Centre",
+  "fromXZ": [
+   -63.173,
+   -387.892
+  ],
+  "toXZ": [
+   -67.11,
+   -373.107
+  ],
+  "view": 43,
+  "accuracy": "photo",
+  "color": "38414a",
+  "tile": -1,
+  "height": 3.63,
+  "depth": 0.155,
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2024/12/sava-promenada-sales-centre-1-scaled-640x640.jpg",
+  "placeID": "bw-bw-sales-centre-sava-promenada-528243518",
+  "source": "https://www.belgradewaterfront.com/en/contact/"
+ },
+ {
+  "key": "kfc",
+  "bid": "w542341429",
+  "title": "KFC",
+  "fromXZ": [
+   -415.071,
+   289.963
+  ],
+  "toXZ": [
+   -418.139,
+   294.346
+  ],
+  "view": 44,
+  "accuracy": "photo",
+  "color": "1d2426",
+  "tile": -1,
+  "height": 14.96,
+  "depth": 1.1,
+  "photo": "https://bg-gallery.s3.amazonaws.com/django-summernote/2025-04-16/96a8d237-1f18-48c5-abd1-04c800a29a67.jpeg",
+  "bottom": 13.45,
+  "placeID": "g-kfc",
+  "source": "https://www.galerijabelgrade.com/sr/dine/kfc"
+ },
+ {
+  "key": "mcdonalds",
+  "bid": "w542341429",
+  "title": "McDonald’s",
+  "fromXZ": [
+   -382.821,
+   245.156
+  ],
+  "toXZ": [
+   -388.27,
+   252.815
+  ],
+  "view": 45,
+  "accuracy": "photo",
+  "color": "1d2426",
+  "tile": -1,
+  "height": 15.25,
+  "depth": 2.84,
+  "photo": "https://static2.mondo.rs/Picture/1303777/jpeg/Restorani-u-Galeriji-s-pogledom-na-reku.-Foto-Stella-Production.jpg?ts=2023-09-15T12%3A33%3A28",
+  "bottom": 13.46,
+  "placeID": "g-mcdonalds",
+  "source": "https://www.galerijabelgrade.com/sr/dine/mcdonalds"
+ },
+ {
+  "key": "walter",
+  "bid": "w542341429",
+  "title": "Walter",
+  "fromXZ": [
+   -383.575,
+   246.215
+  ],
+  "toXZ": [
+   -387.517,
+   251.756
+  ],
+  "view": 46,
+  "accuracy": "photo",
+  "color": "1d2426",
+  "tile": -1,
+  "height": 9.0,
+  "depth": 1.1,
+  "photo": "https://static2.mondo.rs/Picture/1303777/jpeg/Restorani-u-Galeriji-s-pogledom-na-reku.-Foto-Stella-Production.jpg?ts=2023-09-15T12%3A33%3A28",
+  "bottom": 7.66,
+  "placeID": "g-walter",
+  "source": "https://www.galerijabelgrade.com/sr/dine/walter"
+ },
+ {
+  "key": "st-regis",
+  "bid": "w670824807",
+  "title": "The St. Regis Belgrade",
+  "fromXZ": [
+   -235.113,
+   72.915
+  ],
+  "toXZ": [
+   -231.014,
+   66.056
+  ],
+  "view": 47,
+  "accuracy": "photo",
+  "color": "807d72",
+  "tile": -1,
+  "height": 7.24,
+  "depth": -0.43,
+  "photo": "https://www.marriott.com/en-us/hotels/begxr-the-st-regis-belgrade/photos/",
+  "bottom": 5.86,
+  "embedded": true,
+  "placeID": "k-the-st-regis-belgrade",
+  "source": "https://www.marriott.com/en-us/hotels/begxr-the-st-regis-belgrade/overview/"
+ },
+ {
+  "key": "mx-1120767023",
+  "bid": "w1120767023",
+  "title": "MAXI",
+  "fromXZ": [
+   320.819,
+   -44.061
+  ],
+  "toXZ": [
+   312.819,
+   -46.555
+  ],
+  "view": 48,
+  "accuracy": "photo",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 0.32,
+  "placeID": "bw-maxi-1120767023",
+  "source": "https://www.belgradewaterfront.com/en/shops-services/maxi-bw-quartet-2/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2026/03/Maxi-BW-Quartet-2-Ulaz.webp",
+  "brandSource": "https://static.maxi.rs/static/next/images/logo_header_maxi.svg"
+ },
+ {
+  "key": "mx-769134711",
+  "bid": "w769134711",
+  "title": "MAXI",
+  "fromXZ": [
+   162.756,
+   -438.024
+  ],
+  "toXZ": [
+   166.68,
+   -445.282
+  ],
+  "view": 49,
+  "accuracy": "location",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 0.32,
+  "placeID": "bw-maxi-769134711",
+  "source": "https://www.maxi.rs/storedetails/maxi-744",
+  "brandSource": "https://static.maxi.rs/static/next/images/logo_header_maxi.svg"
+ },
+ {
+  "key": "mx-528243518",
+  "bid": "w528243518",
+  "title": "MAXI Go",
+  "fromXZ": [
+   -48.907,
+   -316.032
+  ],
+  "toXZ": [
+   -56.065,
+   -314.118
+  ],
+  "view": 50,
+  "accuracy": "location",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 0.32,
+  "placeID": "bw-maxi-go-528243518",
+  "source": "https://www.maxi.rs/storedetails/prodavnica-686",
+  "brandSource": "https://www.maxi.rs/maxi-go"
+ },
+ {
+  "key": "mx-1236345070",
+  "bid": "w1236345070",
+  "title": "MAXI Go",
+  "fromXZ": [
+   36.795,
+   -80.046
+  ],
+  "toXZ": [
+   45.069,
+   -82.734
+  ],
+  "view": 51,
+  "accuracy": "location",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 1.04,
+  "placeID": "bw-maxi-go-1236345070",
+  "source": "https://www.maxi.rs/storedetails/prodavnica-696",
+  "brandSource": "https://www.maxi.rs/maxi-go"
+ },
+ {
+  "key": "mx-1236342546",
+  "bid": "w1236342546",
+  "title": "MAXI Go",
+  "fromXZ": [
+   14.943,
+   165.673
+  ],
+  "toXZ": [
+   18.905,
+   159.141
+  ],
+  "view": 52,
+  "accuracy": "location",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 0.32,
+  "placeID": "bw-maxi-go-1236342546",
+  "source": "https://www.maxi.rs/storedetails/prodavnica-745",
+  "brandSource": "https://www.maxi.rs/maxi-go"
+ },
+ {
+  "key": "mx-394417312",
+  "bid": "w394417312",
+  "title": "MAXI Go",
+  "fromXZ": [
+   600.774,
+   -337.437
+  ],
+  "toXZ": [
+   593.214,
+   -337.427
+  ],
+  "view": 53,
+  "accuracy": "location",
+  "color": "343836",
+  "tile": -1,
+  "height": 3.65,
+  "depth": 0.32,
+  "placeID": "bw-maxi-go-394417312",
+  "source": "https://www.maxi.rs/storedetails/prodavnica-632",
+  "brandSource": "https://www.maxi.rs/maxi-go"
+ },
+ {
+  "key": "kakadu",
+  "bid": "w1064826231",
+  "title": "KAKADU",
+  "fromXZ": [
+   -174.974,
+   441.501
+  ],
+  "toXZ": [
+   -173.526,
+   454.219
+  ],
+  "view": 54,
+  "accuracy": "photo",
+  "color": "302b27",
+  "tile": 5,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-kakadu-koncept-bar-1064826231",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/kakadu-koncept-bar/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/03/bw-kakadu-kocept-bar-eksterijer-1.webp",
+  "summer": {
+   "n": 4,
+   "pergola": 3684406,
+   "depth": 3.45,
+   "seat": 3684406,
+   "boxes": 4407358,
+   "top": 3684406
+  }
+ },
+ {
+  "key": "harats",
+  "bid": "w1236342546",
+  "title": "Harat’s Irish Pub",
+  "fromXZ": [
+   -27.711,
+   159.933
+  ],
+  "toXZ": [
+   -16.769,
+   168.667
+  ],
+  "view": 55,
+  "accuracy": "photo",
+  "color": "191f1b",
+  "tile": 5,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-harats-irish-pub-1236342546",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/harats-pub/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/06/harats-pub-u-beogradu-na-vodi-eksterijer_11zon-1-scaled.jpg",
+  "summer": {
+   "n": 5,
+   "high": true,
+   "depth": 2.06,
+   "seat": 14394947
+  }
+ },
+ {
+  "key": "force",
+  "bid": "w792924605",
+  "title": "FORCE HOUSE",
+  "fromXZ": [
+   31.474,
+   -299.12
+  ],
+  "toXZ": [
+   31.486,
+   -289.12
+  ],
+  "view": 56,
+  "accuracy": "photo",
+  "color": "504740",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-force-house-792924605",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/force-house/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/11/premium-coffee-i-bar-concept-force-house-u-beogradu-na-vodi.jpg",
+  "summer": {
+   "n": 3,
+   "depth": 2.45,
+   "seat": 16381155,
+   "woven": true
+  }
+ },
+ {
+  "key": "caprice",
+  "bid": "w971199268",
+  "title": "Le Caprice",
+  "fromXZ": [
+   -52.259,
+   104.331
+  ],
+  "toXZ": [
+   -56.561,
+   112.009
+  ],
+  "view": 57,
+  "accuracy": "photo",
+  "color": "625443",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-le-caprice-971199268",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/le-caprice/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2024/01/Le-Caprice-entrance-min-2-scaled.webp",
+  "summer": {
+   "n": 3,
+   "awning": 16381155,
+   "depth": 2.51,
+   "seat": 13941144,
+   "top": 16381155,
+   "boxes": 16381155,
+   "flowers": true
+  }
+ },
+ {
+  "key": "loc-bw-kaldi-971199268",
+  "bid": "w971199268",
+  "title": "Kaldi",
+  "fromXZ": [
+   -59.613,
+   117.45
+  ],
+  "toXZ": [
+   -64.207,
+   125.65
+  ],
+  "view": 58,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-kaldi-971199268",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/kaldi/",
+  "embedded": true,
+  "summer": {
+   "n": 3,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "kafq",
+  "bid": "w1198786569",
+  "title": "Kafeterija • Quartet",
+  "fromXZ": [
+   237.46,
+   148.842
+  ],
+  "toXZ": [
+   241.8,
+   141.418
+  ],
+  "view": 59,
+  "accuracy": "photo",
+  "color": "283831",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-kafeterija-1198786569",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/kafeterija-2/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/12/kafeterija-2-u-beogradu-na-vodi.webp",
+  "summer": {
+   "n": 3,
+   "depth": 2.47,
+   "pad": 15449160,
+   "woven": true
+  }
+ },
+ {
+  "key": "ckaf",
+  "bid": "w1198786569",
+  "title": "C Kafeterija",
+  "fromXZ": [
+   167.933,
+   224.341
+  ],
+  "toXZ": [
+   175.567,
+   228.719
+  ],
+  "view": 60,
+  "accuracy": "photo",
+  "color": "242729",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-c-kafeterija-1198786569",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/c-cafeteria/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2025/09/kafeterija-caffeine-u-beogradu-na-vodi-1.jpeg",
+  "summer": {
+   "n": 3,
+   "depth": 2.52,
+   "seat": 6648901,
+   "top": 13456179,
+   "boxes": 4407358
+  }
+ },
+ {
+  "key": "knedly",
+  "bid": "w1064826231",
+  "title": "KNEDLY.",
+  "fromXZ": [
+   -191.026,
+   426.468
+  ],
+  "toXZ": [
+   -190.114,
+   433.912
+  ],
+  "view": 61,
+  "accuracy": "photo",
+  "color": "67645d",
+  "tile": 4,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-knedly-1064826231",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/knedly/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/2024/11/knedly-knedle-beograd-na-vodi-1.jpg",
+  "summer": {
+   "n": 2,
+   "depth": 2.29,
+   "pad": 16381155,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-baget-co-792924604",
+  "bid": "w792924604",
+  "title": "Baget & Co.",
+  "fromXZ": [
+   116.968,
+   -342.051
+  ],
+  "toXZ": [
+   118.492,
+   -350.109
+  ],
+  "view": 62,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-baget-co-792924604",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/baget-and-co/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-baget-co-dvojka-1089718596",
+  "bid": "w1089718596",
+  "title": "Baget & Co. Dvojka",
+  "fromXZ": [
+   -140.776,
+   373.205
+  ],
+  "toXZ": [
+   -147.284,
+   378.195
+  ],
+  "view": 63,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-baget-co-dvojka-1089718596",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/baget-and-co-2/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-brekky-971199267",
+  "bid": "w971199267",
+  "title": "BREKKY",
+  "fromXZ": [
+   55.918,
+   86.188
+  ],
+  "toXZ": [
+   48.702,
+   82.292
+  ],
+  "view": 64,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-brekky-971199267",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/brekky/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-eggz-792924604",
+  "bid": "w792924604",
+  "title": "EGGZ",
+  "fromXZ": [
+   113.788,
+   -325.231
+  ],
+  "toXZ": [
+   115.312,
+   -333.289
+  ],
+  "view": 65,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-eggz-792924604",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/eggz/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-sonder-waterfront-585508423",
+  "bid": "w585508423",
+  "title": "Sonder Waterfront",
+  "fromXZ": [
+   97.562,
+   -194.564
+  ],
+  "toXZ": [
+   97.198,
+   -202.756
+  ],
+  "view": 66,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-sonder-waterfront-585508423",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/sonder/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "loc-bw-tt-bistro-1064826231",
+  "bid": "w1064826231",
+  "title": "TT Bistro",
+  "fromXZ": [
+   -160.713,
+   500.512
+  ],
+  "toXZ": [
+   -152.567,
+   499.568
+  ],
+  "view": 67,
+  "accuracy": "location",
+  "color": "343d39",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.52,
+  "placeID": "bw-tt-bistro-1064826231",
+  "source": "https://www.belgradewaterfront.com/en/food-drinks/tt-bistro/",
+  "embedded": true,
+  "summer": {
+   "n": 2,
+   "depth": 2.5,
+   "round": true
+  }
+ },
+ {
+  "key": "savanova",
+  "bid": "w527970701",
+  "title": "SAVANOVA",
+  "fromXZ": [
+   -24.881,
+   -647.995
+  ],
+  "toXZ": [
+   -27.569,
+   -624.145
+  ],
+  "view": 68,
+  "accuracy": "photo",
+  "color": "453a31",
+  "tile": 2,
+  "height": 3.89,
+  "depth": 0.45,
+  "placeID": "bw-savanova-527970701",
+  "source": "https://savanova.rs/",
+  "photo": "https://www.belgradewaterfront.com/static/uploads/DSC_3083.jpg",
+  "summer": {
+   "n": 7,
+   "depth": 2.96,
+   "seat": 4078132,
+   "boxes": 5455921
+  }
+ },
+ {
+  "key": "vagon",
+  "bid": "w838740198",
+  "title": "Vagon Restoran BW",
+  "fromXZ": [
+   183.605,
+   -4.4
+  ],
+  "toXZ": [
+   184.005,
+   10.95
+  ],
+  "view": 69,
+  "accuracy": "location",
+  "color": "333533",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.46,
+  "placeID": "bw-vagon-838740198",
+  "source": "https://vagon-restoran.beterdesign.com/rezervacije",
+  "embedded": true,
+  "summer": {
+   "n": 4,
+   "depth": 2.63,
+   "seat": 5259835,
+   "boxes": 7955537
+  }
+ },
+ {
+  "key": "park-kafe",
+  "bid": "n12539468344",
+  "title": "Kafeterija • Savski park",
+  "fromXZ": [
+   141.391,
+   87.79
+  ],
+  "toXZ": [
+   135.829,
+   87.49
+  ],
+  "view": 70,
+  "accuracy": "location",
+  "color": "333533",
+  "tile": 0,
+  "height": 3.63,
+  "depth": 0.46,
+  "placeID": "bw-kafeterija-12539468344",
+  "source": "https://kafeterija.com/en/cafes/savski-park",
+  "embedded": true
+ },
+ {
+  "key": "monument",
+  "bid": "w542341429",
+  "title": "MONUMENT",
+  "fromXZ": [
+   -408.297,
+   280.289
+  ],
+  "toXZ": [
+   -412.381,
+   286.121
+  ],
+  "view": 71,
+  "accuracy": "photo",
+  "color": "2b2722",
+  "tile": -1,
+  "height": 9.73,
+  "depth": 2.77,
+  "placeID": "g-monument",
+  "source": "https://www.galerijabelgrade.com/sr/dine/monument",
+  "photo": "https://n1info.rs/media/original_images/2025/8/1754560414_7I5A4633_copy.jpg",
+  "bottom": 8.37
+ }
+]

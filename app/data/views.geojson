@@ -1,0 +1,2285 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44898521,
+          44.8088693
+        ]
+      },
+      "properties": {
+        "index": 0,
+        "name": "Jamie’s Italian",
+        "east_m": -80.28,
+        "south_m": -318.86,
+        "eye_m": 3.56,
+        "bearing_deg": 172.909,
+        "tilt_deg": -4.91,
+        "landscape_fov_deg": 48
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44914132,
+          44.80889351
+        ]
+      },
+      "properties": {
+        "index": 1,
+        "name": "Coffeedream",
+        "east_m": -67.93,
+        "south_m": -321.55,
+        "eye_m": 3.46,
+        "bearing_deg": 156.811,
+        "tilt_deg": -4.142,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44942637,
+          44.80817749
+        ]
+      },
+      "properties": {
+        "index": 2,
+        "name": "KADENA Sotheby’s",
+        "east_m": -45.38,
+        "south_m": -241.98,
+        "eye_m": 1.72,
+        "bearing_deg": 201.554,
+        "tilt_deg": 5.63,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44628871,
+          44.80552847
+        ]
+      },
+      "properties": {
+        "index": 3,
+        "name": "Терраса у Kula",
+        "east_m": -293.6,
+        "south_m": 52.4,
+        "eye_m": 1.69,
+        "bearing_deg": 133,
+        "tilt_deg": 9,
+        "landscape_fov_deg": 65
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44472519,
+          44.80349937
+        ]
+      },
+      "properties": {
+        "index": 4,
+        "name": "MIYA",
+        "east_m": -417.29,
+        "south_m": 277.89,
+        "eye_m": 2.13,
+        "bearing_deg": 127.413,
+        "tilt_deg": 9.22,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44477942,
+          44.80366935
+        ]
+      },
+      "properties": {
+        "index": 5,
+        "name": "Вход в Galerija",
+        "east_m": -413,
+        "south_m": 259,
+        "eye_m": 1.63,
+        "bearing_deg": 131,
+        "tilt_deg": 16,
+        "landscape_fov_deg": 62
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44991152,
+          44.80638694
+        ]
+      },
+      "properties": {
+        "index": 6,
+        "name": "Бульвар",
+        "east_m": -7,
+        "south_m": -43,
+        "eye_m": 1.78,
+        "bearing_deg": 72,
+        "tilt_deg": 11,
+        "landscape_fov_deg": 63
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45634559,
+          44.80853761
+        ]
+      },
+      "properties": {
+        "index": 7,
+        "name": "Савская площадь",
+        "east_m": 502,
+        "south_m": -282,
+        "eye_m": 1.7,
+        "bearing_deg": 263,
+        "tilt_deg": 9,
+        "landscape_fov_deg": 56
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44816711,
+          44.80766475
+        ]
+      },
+      "properties": {
+        "index": 8,
+        "name": "Балконы",
+        "east_m": -145,
+        "south_m": -185,
+        "eye_m": 37,
+        "bearing_deg": 87,
+        "tilt_deg": -1,
+        "landscape_fov_deg": 31
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44513336,
+          44.80878958
+        ]
+      },
+      "properties": {
+        "index": 9,
+        "name": "Вид с высоты",
+        "east_m": -385,
+        "south_m": -310,
+        "eye_m": 99,
+        "bearing_deg": 144,
+        "tilt_deg": -13,
+        "landscape_fov_deg": 51
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44877386,
+          44.80859161
+        ]
+      },
+      "properties": {
+        "index": 10,
+        "name": "Окна Residences",
+        "east_m": -97,
+        "south_m": -288,
+        "eye_m": 28,
+        "bearing_deg": 110.1,
+        "tilt_deg": -2.62,
+        "landscape_fov_deg": 42
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44909556,
+          44.80956976
+        ]
+      },
+      "properties": {
+        "index": 11,
+        "name": "Kafeterija",
+        "east_m": -71.55,
+        "south_m": -396.7,
+        "eye_m": 3.54,
+        "bearing_deg": 102.484,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44913462,
+          44.8090023
+        ]
+      },
+      "properties": {
+        "index": 12,
+        "name": "Red Queen",
+        "east_m": -68.46,
+        "south_m": -333.64,
+        "eye_m": 1.84,
+        "bearing_deg": 67.338,
+        "tilt_deg": 6.502,
+        "landscape_fov_deg": 48
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44864948,
+          44.80846293
+        ]
+      },
+      "properties": {
+        "index": 13,
+        "name": "Buddha-Bar",
+        "east_m": -106.84,
+        "south_m": -273.7,
+        "eye_m": 3.54,
+        "bearing_deg": 104.488,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44597447,
+          44.80471032
+        ]
+      },
+      "properties": {
+        "index": 14,
+        "name": "XYZ",
+        "east_m": -318.46,
+        "south_m": 143.32,
+        "eye_m": 2.15,
+        "bearing_deg": 139.623,
+        "tilt_deg": 10.34,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44581545,
+          44.80452098
+        ]
+      },
+      "properties": {
+        "index": 15,
+        "name": "MiaMaya",
+        "east_m": -331.04,
+        "south_m": 164.36,
+        "eye_m": 2.15,
+        "bearing_deg": 112.984,
+        "tilt_deg": 10.34,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44557338,
+          44.80433066
+        ]
+      },
+      "properties": {
+        "index": 16,
+        "name": "Malo ribarsko selo",
+        "east_m": -350.19,
+        "south_m": 185.51,
+        "eye_m": 3.54,
+        "bearing_deg": 123.203,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44545645,
+          44.80416491
+        ]
+      },
+      "properties": {
+        "index": 17,
+        "name": "Cross",
+        "east_m": -359.44,
+        "south_m": 203.93,
+        "eye_m": 2.15,
+        "bearing_deg": 113.786,
+        "tilt_deg": 10.34,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44535937,
+          44.8040769
+        ]
+      },
+      "properties": {
+        "index": 18,
+        "name": "W • Contemporary Japanese",
+        "east_m": -367.12,
+        "south_m": 213.71,
+        "eye_m": 2.13,
+        "bearing_deg": 131.752,
+        "tilt_deg": 10.404,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44520415,
+          44.80390764
+        ]
+      },
+      "properties": {
+        "index": 19,
+        "name": "Cotto",
+        "east_m": -379.4,
+        "south_m": 232.52,
+        "eye_m": 2.15,
+        "bearing_deg": 113.557,
+        "tilt_deg": 10.34,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44506586,
+          44.80382908
+        ]
+      },
+      "properties": {
+        "index": 20,
+        "name": "Giulia",
+        "east_m": -390.34,
+        "south_m": 241.25,
+        "eye_m": 2.13,
+        "bearing_deg": 139.456,
+        "tilt_deg": 9.325,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44499431,
+          44.80376681
+        ]
+      },
+      "properties": {
+        "index": 21,
+        "name": "Kolo",
+        "east_m": -396,
+        "south_m": 248.17,
+        "eye_m": 2.13,
+        "bearing_deg": 148.387,
+        "tilt_deg": 8.275,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44463532,
+          44.80343341
+        ]
+      },
+      "properties": {
+        "index": 22,
+        "name": "Momi Crazy Fish",
+        "east_m": -424.4,
+        "south_m": 285.22,
+        "eye_m": 3.54,
+        "bearing_deg": 122.564,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44452105,
+          44.80323319
+        ]
+      },
+      "properties": {
+        "index": 23,
+        "name": "Avenia",
+        "east_m": -433.44,
+        "south_m": 307.47,
+        "eye_m": 2.13,
+        "bearing_deg": 112.895,
+        "tilt_deg": 11.751,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44443294,
+          44.80314923
+        ]
+      },
+      "properties": {
+        "index": 24,
+        "name": "Shangri La sushi",
+        "east_m": -440.41,
+        "south_m": 316.8,
+        "eye_m": 2.13,
+        "bearing_deg": 129.72,
+        "tilt_deg": 10.663,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44435166,
+          44.80305808
+        ]
+      },
+      "properties": {
+        "index": 25,
+        "name": "Supreme Steak House",
+        "east_m": -446.84,
+        "south_m": 326.93,
+        "eye_m": 2.15,
+        "bearing_deg": 138.861,
+        "tilt_deg": 10.34,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44431766,
+          44.8029869
+        ]
+      },
+      "properties": {
+        "index": 26,
+        "name": "Jelica",
+        "east_m": -449.53,
+        "south_m": 334.84,
+        "eye_m": 2.15,
+        "bearing_deg": 167.97,
+        "tilt_deg": 15.36,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44413184,
+          44.8029042
+        ]
+      },
+      "properties": {
+        "index": 27,
+        "name": "TISI",
+        "east_m": -464.23,
+        "south_m": 344.03,
+        "eye_m": 2.13,
+        "bearing_deg": 133.366,
+        "tilt_deg": 7.04,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44391885,
+          44.80270398
+        ]
+      },
+      "properties": {
+        "index": 28,
+        "name": "Bottega Restaurant",
+        "east_m": -481.08,
+        "south_m": 366.28,
+        "eye_m": 2.13,
+        "bearing_deg": 100.162,
+        "tilt_deg": 9.531,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45114195,
+          44.80619977
+        ]
+      },
+      "properties": {
+        "index": 29,
+        "name": "UniCredit Bank",
+        "east_m": 90.34,
+        "south_m": -22.2,
+        "eye_m": 1.72,
+        "bearing_deg": 204.361,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45136203,
+          44.80727241
+        ]
+      },
+      "properties": {
+        "index": 30,
+        "name": "EURODOM",
+        "east_m": 107.75,
+        "south_m": -141.4,
+        "eye_m": 1.72,
+        "bearing_deg": 257.227,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45007837,
+          44.80861275
+        ]
+      },
+      "properties": {
+        "index": 31,
+        "name": "Flower Room",
+        "east_m": 6.2,
+        "south_m": -290.35,
+        "eye_m": 1.72,
+        "bearing_deg": 260.15,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44936443,
+          44.80823706
+        ]
+      },
+      "properties": {
+        "index": 32,
+        "name": "VIP Menjačnice",
+        "east_m": -50.28,
+        "south_m": -248.6,
+        "eye_m": 1.72,
+        "bearing_deg": 349.749,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45215548,
+          44.80987445
+        ]
+      },
+      "properties": {
+        "index": 33,
+        "name": "ФОФА",
+        "east_m": 170.52,
+        "south_m": -430.56,
+        "eye_m": 3.54,
+        "bearing_deg": 295.983,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45204096,
+          44.80339994
+        ]
+      },
+      "properties": {
+        "index": 34,
+        "name": "Baget & Co.",
+        "east_m": 161.46,
+        "south_m": 288.94,
+        "eye_m": 1.72,
+        "bearing_deg": 290.162,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45359398,
+          44.80516043
+        ]
+      },
+      "properties": {
+        "index": 35,
+        "name": "Coffeedream • Quartet",
+        "east_m": 284.32,
+        "south_m": 93.3,
+        "eye_m": 3.54,
+        "bearing_deg": 298.156,
+        "tilt_deg": -3.146,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45129984,
+          44.80750673
+        ]
+      },
+      "properties": {
+        "index": 36,
+        "name": "La Casa de Caffè",
+        "east_m": 102.83,
+        "south_m": -167.44,
+        "eye_m": 1.72,
+        "bearing_deg": 257.227,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45265934,
+          44.80528893
+        ]
+      },
+      "properties": {
+        "index": 37,
+        "name": "Mon Bistro",
+        "east_m": 210.38,
+        "south_m": 79.02,
+        "eye_m": 1.72,
+        "bearing_deg": 20.162,
+        "tilt_deg": 4.22,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44980887,
+          44.80638046
+        ]
+      },
+      "properties": {
+        "index": 38,
+        "name": "LULU Bakery",
+        "east_m": -15.12,
+        "south_m": -42.28,
+        "eye_m": 2.13,
+        "bearing_deg": 138.783,
+        "tilt_deg": 9.412,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44850259,
+          44.8029384
+        ]
+      },
+      "properties": {
+        "index": 39,
+        "name": "Maelia • Sole",
+        "east_m": -118.46,
+        "south_m": 340.23,
+        "eye_m": 1.72,
+        "bearing_deg": 132.978,
+        "tilt_deg": 4.18,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44992542,
+          44.80642249
+        ]
+      },
+      "properties": {
+        "index": 40,
+        "name": "Banca Intesa",
+        "east_m": -5.9,
+        "south_m": -46.95,
+        "eye_m": 1.72,
+        "bearing_deg": 151.869,
+        "tilt_deg": 4.18,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45105473,
+          44.80552964
+        ]
+      },
+      "properties": {
+        "index": 41,
+        "name": "SLOJ Bistro & Bakery",
+        "east_m": 83.44,
+        "south_m": 52.27,
+        "eye_m": 2.13,
+        "bearing_deg": 315.125,
+        "tilt_deg": 8.658,
+        "landscape_fov_deg": 49
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45133333,
+          44.80803198
+        ]
+      },
+      "properties": {
+        "index": 42,
+        "name": "Tabacalera",
+        "east_m": 105.48,
+        "south_m": -225.81,
+        "eye_m": 1.72,
+        "bearing_deg": 257.818,
+        "tilt_deg": 4.18,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.4490627,
+          44.80943442
+        ]
+      },
+      "properties": {
+        "index": 43,
+        "name": "BW Sales Centre",
+        "east_m": -74.15,
+        "south_m": -381.66,
+        "eye_m": 1.72,
+        "bearing_deg": 97.318,
+        "tilt_deg": 4.75,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44453912,
+          44.80348677
+        ]
+      },
+      "properties": {
+        "index": 44,
+        "name": "KFC",
+        "east_m": -432.01,
+        "south_m": 279.29,
+        "eye_m": 2.15,
+        "bearing_deg": 129.855,
+        "tilt_deg": 31.08,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44493288,
+          44.80387623
+        ]
+      },
+      "properties": {
+        "index": 45,
+        "name": "McDonald’s",
+        "east_m": -400.86,
+        "south_m": 236.01,
+        "eye_m": 2.15,
+        "bearing_deg": 130.287,
+        "tilt_deg": 31.39,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44493288,
+          44.80387623
+        ]
+      },
+      "properties": {
+        "index": 46,
+        "name": "Walter",
+        "east_m": -400.86,
+        "south_m": 236.01,
+        "eye_m": 2.15,
+        "bearing_deg": 130.287,
+        "tilt_deg": 17.17,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44720667,
+          44.80532861
+        ]
+      },
+      "properties": {
+        "index": 47,
+        "name": "The St. Regis Belgrade",
+        "east_m": -220.98,
+        "south_m": 74.61,
+        "eye_m": 6.25,
+        "bearing_deg": 292.977,
+        "tilt_deg": 0.5,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45404816,
+          44.80646622
+        ]
+      },
+      "properties": {
+        "index": 48,
+        "name": "MAXI",
+        "east_m": 320.25,
+        "south_m": -51.81,
+        "eye_m": 1.74,
+        "bearing_deg": 207.815,
+        "tilt_deg": 6.748,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45215447,
+          44.80993276
+        ]
+      },
+      "properties": {
+        "index": 49,
+        "name": "MAXI",
+        "east_m": 170.44,
+        "south_m": -437.04,
+        "eye_m": 1.74,
+        "bearing_deg": 308.898,
+        "tilt_deg": 6.748,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44929807,
+          44.80888991
+        ]
+      },
+      "properties": {
+        "index": 50,
+        "name": "MAXI Go",
+        "east_m": -55.53,
+        "south_m": -321.15,
+        "eye_m": 1.74,
+        "bearing_deg": 153.389,
+        "tilt_deg": 7.302,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45055897,
+          44.80667292
+        ]
+      },
+      "properties": {
+        "index": 51,
+        "name": "MAXI Go",
+        "east_m": 44.22,
+        "south_m": -74.78,
+        "eye_m": 1.74,
+        "bearing_deg": 333.51,
+        "tilt_deg": 6.723,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45028328,
+          44.80449453
+        ]
+      },
+      "properties": {
+        "index": 52,
+        "name": "MAXI Go",
+        "east_m": 22.41,
+        "south_m": 167.3,
+        "eye_m": 1.74,
+        "bearing_deg": 311.739,
+        "tilt_deg": 6.748,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45756314,
+          44.80910147
+        ]
+      },
+      "properties": {
+        "index": 53,
+        "name": "MAXI Go",
+        "east_m": 598.32,
+        "south_m": -344.66,
+        "eye_m": 1.74,
+        "bearing_deg": 190.424,
+        "tilt_deg": 6.748,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44767905,
+          44.80195889
+        ]
+      },
+      "properties": {
+        "index": 54,
+        "name": "KAKADU",
+        "east_m": -183.61,
+        "south_m": 449.08,
+        "eye_m": 2.15,
+        "bearing_deg": 82.594,
+        "tilt_deg": 6.166,
+        "landscape_fov_deg": 51
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44961004,
+          44.80444756
+        ]
+      },
+      "properties": {
+        "index": 55,
+        "name": "Harat’s Irish Pub",
+        "east_m": -30.85,
+        "south_m": 172.52,
+        "eye_m": 1.74,
+        "bearing_deg": 46.319,
+        "tilt_deg": 4.179,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.4502829,
+          44.80863165
+        ]
+      },
+      "properties": {
+        "index": 56,
+        "name": "FORCE HOUSE",
+        "east_m": 22.38,
+        "south_m": -292.45,
+        "eye_m": 1.74,
+        "bearing_deg": 79.593,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44920162,
+          44.80505361
+        ]
+      },
+      "properties": {
+        "index": 57,
+        "name": "Le Caprice",
+        "east_m": -63.16,
+        "south_m": 105.17,
+        "eye_m": 1.74,
+        "bearing_deg": 108.924,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44910681,
+          44.80493321
+        ]
+      },
+      "properties": {
+        "index": 58,
+        "name": "Kaldi",
+        "east_m": -70.66,
+        "south_m": 118.55,
+        "eye_m": 1.74,
+        "bearing_deg": 108.921,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45313892,
+          44.80466559
+        ]
+      },
+      "properties": {
+        "index": 59,
+        "name": "Kafeterija • Quartet",
+        "east_m": 248.32,
+        "south_m": 148.29,
+        "eye_m": 1.74,
+        "bearing_deg": 289.972,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45213197,
+          44.80388307
+        ]
+      },
+      "properties": {
+        "index": 60,
+        "name": "C Kafeterija",
+        "east_m": 168.66,
+        "south_m": 235.25,
+        "eye_m": 1.74,
+        "bearing_deg": 19.496,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44747946,
+          44.80210413
+        ]
+      },
+      "properties": {
+        "index": 61,
+        "name": "KNEDLY.",
+        "east_m": -199.4,
+        "south_m": 432.94,
+        "eye_m": 1.74,
+        "bearing_deg": 72.677,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45160511,
+          44.80911371
+        ]
+      },
+      "properties": {
+        "index": 62,
+        "name": "Baget & Co.",
+        "east_m": 126.98,
+        "south_m": -346.02,
+        "eye_m": 1.74,
+        "bearing_deg": 270.372,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44809278,
+          44.8026751
+        ]
+      },
+      "properties": {
+        "index": 63,
+        "name": "Baget & Co. Dvojka",
+        "east_m": -150.88,
+        "south_m": 369.49,
+        "eye_m": 1.74,
+        "bearing_deg": 132.183,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45069738,
+          44.80532114
+        ]
+      },
+      "properties": {
+        "index": 64,
+        "name": "BREKKY",
+        "east_m": 55.17,
+        "south_m": 75.44,
+        "eye_m": 1.74,
+        "bearing_deg": 198.027,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45156491,
+          44.80896235
+        ]
+      },
+      "properties": {
+        "index": 65,
+        "name": "EGGZ",
+        "east_m": 123.8,
+        "south_m": -329.2,
+        "eye_m": 1.74,
+        "bearing_deg": 270.372,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45134496,
+          44.80780621
+        ]
+      },
+      "properties": {
+        "index": 66,
+        "name": "Sonder Waterfront",
+        "east_m": 106.4,
+        "south_m": -200.72,
+        "eye_m": 1.74,
+        "bearing_deg": 257.118,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.4480541,
+          44.80142069
+        ]
+      },
+      "properties": {
+        "index": 67,
+        "name": "TT Bistro",
+        "east_m": -153.94,
+        "south_m": 508.89,
+        "eye_m": 1.74,
+        "bearing_deg": 343.052,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44951081,
+          44.81177262
+        ]
+      },
+      "properties": {
+        "index": 68,
+        "name": "SAVANOVA",
+        "east_m": -38.7,
+        "south_m": -641.5,
+        "eye_m": 1.74,
+        "bearing_deg": 113.533,
+        "tilt_deg": 3.66,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45220895,
+          44.80595348
+        ]
+      },
+      "properties": {
+        "index": 69,
+        "name": "Vagon Restoran BW",
+        "east_m": 174.75,
+        "south_m": 5.17,
+        "eye_m": 1.74,
+        "bearing_deg": 78.169,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45173733,
+          44.80529397
+        ]
+      },
+      "properties": {
+        "index": 70,
+        "name": "Kafeterija • Savski park",
+        "east_m": 137.44,
+        "south_m": 78.46,
+        "eye_m": 1.74,
+        "bearing_deg": 172.749,
+        "tilt_deg": 5.373,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44468626,
+          44.80355804
+        ]
+      },
+      "properties": {
+        "index": 71,
+        "name": "MONUMENT",
+        "east_m": -420.37,
+        "south_m": 271.37,
+        "eye_m": 2.2,
+        "bearing_deg": 139.72,
+        "tilt_deg": 23.676,
+        "landscape_fov_deg": 53
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44909051,
+          44.80962789
+        ]
+      },
+      "properties": {
+        "index": 72,
+        "name": "Kafeterija · терраса",
+        "east_m": -71.95,
+        "south_m": -403.16,
+        "eye_m": 2.19,
+        "bearing_deg": 129.586,
+        "tilt_deg": 1.845,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44906485,
+          44.80899124
+        ]
+      },
+      "properties": {
+        "index": 73,
+        "name": "Red Queen · терраса",
+        "east_m": -73.98,
+        "south_m": -332.41,
+        "eye_m": 2.1,
+        "bearing_deg": 70.67,
+        "tilt_deg": 2.425,
+        "landscape_fov_deg": 47
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.4491307,
+          44.80888964
+        ]
+      },
+      "properties": {
+        "index": 74,
+        "name": "Coffeedream • Residences · терраса",
+        "east_m": -68.77,
+        "south_m": -321.12,
+        "eye_m": 2.11,
+        "bearing_deg": 151.596,
+        "tilt_deg": -0.277,
+        "landscape_fov_deg": 54
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44897447,
+          44.80887155
+        ]
+      },
+      "properties": {
+        "index": 75,
+        "name": "Jamie’s Italian · терраса",
+        "east_m": -81.13,
+        "south_m": -319.11,
+        "eye_m": 2.02,
+        "bearing_deg": 168.777,
+        "tilt_deg": 1.265,
+        "landscape_fov_deg": 54
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44864733,
+          44.80852115
+        ]
+      },
+      "properties": {
+        "index": 76,
+        "name": "Buddha-Bar Beograd · терраса",
+        "east_m": -107.01,
+        "south_m": -280.17,
+        "eye_m": 2.19,
+        "bearing_deg": 131.59,
+        "tilt_deg": 1.845,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44559752,
+          44.80438628
+        ]
+      },
+      "properties": {
+        "index": 77,
+        "name": "Malo ribarsko selo · терраса",
+        "east_m": -348.28,
+        "south_m": 179.33,
+        "eye_m": 2.19,
+        "bearing_deg": 150.305,
+        "tilt_deg": 1.845,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44541689,
+          44.80416734
+        ]
+      },
+      "properties": {
+        "index": 78,
+        "name": "Cross · терраса",
+        "east_m": -362.57,
+        "south_m": 203.66,
+        "eye_m": 2.26,
+        "bearing_deg": 108.167,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44535558,
+          44.80408104
+        ]
+      },
+      "properties": {
+        "index": 79,
+        "name": "W CONTEMPORARY JAPANESE CUISINE · терраса",
+        "east_m": -367.42,
+        "south_m": 213.25,
+        "eye_m": 2.33,
+        "bearing_deg": 132.795,
+        "tilt_deg": -0.347,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44521628,
+          44.80393283
+        ]
+      },
+      "properties": {
+        "index": 80,
+        "name": "Cotto · терраса",
+        "east_m": -378.44,
+        "south_m": 229.72,
+        "eye_m": 1.89,
+        "bearing_deg": 134.927,
+        "tilt_deg": 4.447,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44506447,
+          44.80383556
+        ]
+      },
+      "properties": {
+        "index": 81,
+        "name": "Giulia · терраса",
+        "east_m": -390.45,
+        "south_m": 240.53,
+        "eye_m": 2.33,
+        "bearing_deg": 141.833,
+        "tilt_deg": -0.309,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44499608,
+          44.80377644
+        ]
+      },
+      "properties": {
+        "index": 82,
+        "name": "Kolo · терраса",
+        "east_m": -395.86,
+        "south_m": 247.1,
+        "eye_m": 2.33,
+        "bearing_deg": 152.044,
+        "tilt_deg": -0.27,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44472064,
+          44.8035027
+        ]
+      },
+      "properties": {
+        "index": 83,
+        "name": "MIYA · терраса",
+        "east_m": -417.65,
+        "south_m": 277.52,
+        "eye_m": 2.33,
+        "bearing_deg": 127.849,
+        "tilt_deg": -0.309,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44464227,
+          44.80343863
+        ]
+      },
+      "properties": {
+        "index": 84,
+        "name": "Momi Crazy Fish · терраса",
+        "east_m": -423.85,
+        "south_m": 284.64,
+        "eye_m": 2.33,
+        "bearing_deg": 126.954,
+        "tilt_deg": -0.28,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44451359,
+          44.80323337
+        ]
+      },
+      "properties": {
+        "index": 85,
+        "name": "Avenia · терраса",
+        "east_m": -434.03,
+        "south_m": 307.45,
+        "eye_m": 2.33,
+        "bearing_deg": 111.299,
+        "tilt_deg": -0.388,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44442902,
+          44.80315337
+        ]
+      },
+      "properties": {
+        "index": 86,
+        "name": "Shangri La sushi · терраса",
+        "east_m": -440.72,
+        "south_m": 316.34,
+        "eye_m": 2.33,
+        "bearing_deg": 130.848,
+        "tilt_deg": -0.355,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44428871,
+          44.80303702
+        ]
+      },
+      "properties": {
+        "index": 87,
+        "name": "Supreme Steak House · терраса",
+        "east_m": -451.82,
+        "south_m": 329.27,
+        "eye_m": 2.26,
+        "bearing_deg": 108.015,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44421059,
+          44.802959
+        ]
+      },
+      "properties": {
+        "index": 88,
+        "name": "Jelica · терраса",
+        "east_m": -458,
+        "south_m": 337.94,
+        "eye_m": 2.26,
+        "bearing_deg": 108.019,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44412944,
+          44.80290978
+        ]
+      },
+      "properties": {
+        "index": 89,
+        "name": "TISI · терраса",
+        "east_m": -464.42,
+        "south_m": 343.41,
+        "eye_m": 2.33,
+        "bearing_deg": 134.888,
+        "tilt_deg": -0.238,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44390722,
+          44.80270011
+        ]
+      },
+      "properties": {
+        "index": 90,
+        "name": "Bottega Restaurant · терраса",
+        "east_m": -482,
+        "south_m": 366.71,
+        "eye_m": 2.33,
+        "bearing_deg": 96.54,
+        "tilt_deg": -0.308,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45216585,
+          44.80989767
+        ]
+      },
+      "properties": {
+        "index": 91,
+        "name": "Fofa Bakery · терраса",
+        "east_m": 171.34,
+        "south_m": -433.14,
+        "eye_m": 2.26,
+        "bearing_deg": 280.945,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45205473,
+          44.80340875
+        ]
+      },
+      "properties": {
+        "index": 92,
+        "name": "Baget & Co. · терраса",
+        "east_m": 162.55,
+        "south_m": 287.96,
+        "eye_m": 2.26,
+        "bearing_deg": 282.944,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45357679,
+          44.80510347
+        ]
+      },
+      "properties": {
+        "index": 93,
+        "name": "Coffeedream · терраса",
+        "east_m": 282.96,
+        "south_m": 99.63,
+        "eye_m": 2.19,
+        "bearing_deg": 325.257,
+        "tilt_deg": 1.845,
+        "landscape_fov_deg": 52
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45130464,
+          44.80751951
+        ]
+      },
+      "properties": {
+        "index": 94,
+        "name": "La Casa de Caffe · терраса",
+        "east_m": 103.21,
+        "south_m": -168.86,
+        "eye_m": 2.26,
+        "bearing_deg": 250.008,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45267172,
+          44.80527912
+        ]
+      },
+      "properties": {
+        "index": 95,
+        "name": "Mon Bistro · терраса",
+        "east_m": 211.36,
+        "south_m": 80.11,
+        "eye_m": 2.26,
+        "bearing_deg": 12.946,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44979687,
+          44.80638253
+        ]
+      },
+      "properties": {
+        "index": 96,
+        "name": "Lulu Bakery · терраса",
+        "east_m": -16.07,
+        "south_m": -42.51,
+        "eye_m": 2.33,
+        "bearing_deg": 135.319,
+        "tilt_deg": -0.306,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45105663,
+          44.80551929
+        ]
+      },
+      "properties": {
+        "index": 97,
+        "name": "SLOJ Bistro & Bakery · терраса",
+        "east_m": 83.59,
+        "south_m": 53.42,
+        "eye_m": 2.33,
+        "bearing_deg": 319.069,
+        "tilt_deg": -0.279,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44766528,
+          44.80198472
+        ]
+      },
+      "properties": {
+        "index": 98,
+        "name": "Kakadu Koncept Bar · терраса",
+        "east_m": -184.7,
+        "south_m": 446.21,
+        "eye_m": 2.33,
+        "bearing_deg": 98.959,
+        "tilt_deg": -0.271,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44960751,
+          44.80446024
+        ]
+      },
+      "properties": {
+        "index": 99,
+        "name": "Harat’s Irish Pub · терраса",
+        "east_m": -31.05,
+        "south_m": 171.11,
+        "eye_m": 2.33,
+        "bearing_deg": 52.309,
+        "tilt_deg": -0.257,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45027342,
+          44.80861869
+        ]
+      },
+      "properties": {
+        "index": 100,
+        "name": "Force House · терраса",
+        "east_m": 21.63,
+        "south_m": -291.01,
+        "eye_m": 2.26,
+        "bearing_deg": 72.461,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44918443,
+          44.80504561
+        ]
+      },
+      "properties": {
+        "index": 101,
+        "name": "Le Caprice · терраса",
+        "east_m": -64.52,
+        "south_m": 106.06,
+        "eye_m": 2.26,
+        "bearing_deg": 101.792,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44908962,
+          44.8049252
+        ]
+      },
+      "properties": {
+        "index": 102,
+        "name": "Kaldi · терраса",
+        "east_m": -72.02,
+        "south_m": 119.44,
+        "eye_m": 2.26,
+        "bearing_deg": 101.79,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45315636,
+          44.80467342
+        ]
+      },
+      "properties": {
+        "index": 103,
+        "name": "Kafeterija · терраса",
+        "east_m": 249.7,
+        "south_m": 147.42,
+        "eye_m": 2.26,
+        "bearing_deg": 282.84,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45214309,
+          44.80387074
+        ]
+      },
+      "properties": {
+        "index": 104,
+        "name": "C Kafeterija · терраса",
+        "east_m": 169.54,
+        "south_m": 236.62,
+        "eye_m": 2.26,
+        "bearing_deg": 12.364,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44747225,
+          44.80209045
+        ]
+      },
+      "properties": {
+        "index": 105,
+        "name": "Knedly · терраса",
+        "east_m": -199.97,
+        "south_m": 434.46,
+        "eye_m": 2.26,
+        "bearing_deg": 65.545,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45161775,
+          44.80912522
+        ]
+      },
+      "properties": {
+        "index": 106,
+        "name": "Baget & Co. · терраса",
+        "east_m": 127.98,
+        "south_m": -347.3,
+        "eye_m": 2.26,
+        "bearing_deg": 263.24,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44807256,
+          44.80267258
+        ]
+      },
+      "properties": {
+        "index": 107,
+        "name": "Baget & Co. Dvojka · терраса",
+        "east_m": -152.48,
+        "south_m": 369.77,
+        "eye_m": 2.26,
+        "bearing_deg": 125.051,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45068588,
+          44.8053332
+        ]
+      },
+      "properties": {
+        "index": 108,
+        "name": "BREKKY · терраса",
+        "east_m": 54.26,
+        "south_m": 74.1,
+        "eye_m": 2.26,
+        "bearing_deg": 190.895,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45157755,
+          44.80897387
+        ]
+      },
+      "properties": {
+        "index": 109,
+        "name": "EGGZ · терраса",
+        "east_m": 124.8,
+        "south_m": -330.48,
+        "eye_m": 2.26,
+        "bearing_deg": 263.24,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45135356,
+          44.80781943
+        ]
+      },
+      "properties": {
+        "index": 110,
+        "name": "Sonder Waterfront · терраса",
+        "east_m": 107.08,
+        "south_m": -202.19,
+        "eye_m": 2.26,
+        "bearing_deg": 249.986,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44807319,
+          44.80141547
+        ]
+      },
+      "properties": {
+        "index": 111,
+        "name": "TT Bistro · терраса",
+        "east_m": -152.43,
+        "south_m": 509.47,
+        "eye_m": 2.26,
+        "bearing_deg": 335.92,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.44954039,
+          44.81170594
+        ]
+      },
+      "properties": {
+        "index": 112,
+        "name": "Savanova · терраса",
+        "east_m": -36.36,
+        "south_m": -634.09,
+        "eye_m": 2.26,
+        "bearing_deg": 78.96,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.45219997,
+          44.80594034
+        ]
+      },
+      "properties": {
+        "index": 113,
+        "name": "Vagon Restoran BW · терраса",
+        "east_m": 174.04,
+        "south_m": 6.63,
+        "eye_m": 2.26,
+        "bearing_deg": 71.037,
+        "tilt_deg": -0.888,
+        "landscape_fov_deg": 55
+      }
+    }
+  ]
+}

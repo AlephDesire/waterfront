@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><html lang="ru"><title>Миниатюры карты</title>
+<style>body{background:#e2ece7;font:17px/1.5 system-ui;color:#203b3a;margin:5%}section{display:flex;flex-wrap:wrap;gap:14px}a{padding:10px;display:grid;gap:5px;border-radius:12px;background:white;color:#165047}img{border-radius:8px;max-width:236px}</style>
+<h2>Миниатюры для assets/previews</h2><p>Выберите готовые JPEG из renders. Нажмите на миниатюру, чтобы скачать её. Имена файлов сохраняются.</p><input type="file" id="files" accept="image/jpeg" multiple><section id="previews"></section>
+<script>
+async function scale(url,hero=false){
+ const image=new Image();image.src=url;await image.decode();
+ const canvas=document.createElement('canvas'),p=canvas.getContext('2d');
+ canvas.width=hero?1240:480;canvas.height=Math.round(canvas.width*image.height/image.width);
+ p.imageSmoothingQuality='high';p.drawImage(image,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',hero?.89:.86)
+}
+document.getElementById('files').onchange=async e=>{
+ const target=document.getElementById('previews');target.replaceChildren();
+ for(const f of e.target.files){
+  const u=URL.createObjectURL(f),a=document.createElement('a'),im=new Image();
+  a.href=im.src=await scale(u,f.name==='sava.jpg');a.download=f.name;a.append(im,f.name);
+  target.append(a);URL.revokeObjectURL(u)
+ }
+}
+</script></html>

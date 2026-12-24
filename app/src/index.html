@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Belgrade Waterfront · 7.0</title>
+<style>/*STYLE*/</style>
+</head><body>
+<div id="view"></div><div id="pins"></div><div id="labels"></div>
+<div class="ui" id="header">
+ <div class="brand panel"><svg width="37" height="37" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#115653"/><g stroke="#fff9ed" stroke-width="1.7" stroke-linejoin="round"><path d="M9 26V15l6-3v11m3-2V9l6-3v15m3 1v-8l6 3v8"/><path d="M7 29q4-3 9-2t9 0 10 0M7 34q4-3 9-2t9 0 10 0"/></g></svg>
+ <div><h1>Belgrade Waterfront</h1><div class="sub">Савски-Венац &nbsp;·&nbsp; Белград</div></div>
+ <button id="info" class="icon" aria-label="О карте" title="О карте" data-icon="info"></button></div>
+ <div id="lookup" class="panel"><div class="inputrow"><span data-icon="search"></span><input id="query" autocomplete="off" placeholder="Дом, место или адрес" aria-label="Поиск по названию, месту или адресу"><button id="openList" class="icon" data-icon="down" aria-label="Список зданий"></button></div>
+ <div id="results" hidden></div></div>
+ <div id="popular" class="panel"><div><button data-scope="maxi">Maxi</button><button data-scope="bars">Бары</button><button data-scope="cafes">Кафе</button><button data-scope="outdoor">☀ Террасы</button></div><button id="pinList" hidden></button></div>
+</div>
+<div id="opts" class="ui">
+ <div class="panel segments"><button id="three" class="active">3D</button><button id="plan">План</button></div>
+ <button class="panel icon" id="showLayers" title="Слои" data-icon="layers" aria-label="Слои карты"></button>
+</div>
+<div class="panel ui" id="layers" hidden>
+ <div class="row heading">Слои<button class="icon" id="closeLayers" data-icon="close" aria-label="Закрыть"></button></div>
+ <div id="toggles"></div>
+ <div class="fine">Проектные корпуса показаны по планам застройщика. Арка старого моста демонтирована в 2025 году.</div>
+</div>
+<div class="ui" id="rail">
+ <button class="panel icon lightMode" id="lightMap" title="Вечер" aria-label="Вечер" data-icon="moon"></button>
+ <button class="panel icon photoButton" id="photoMap" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+ <button class="panel" id="north" title="Север сверху" aria-label="Север сверху"><svg id="needle" viewBox="0 0 44 44" width="44" height="44"><text x="22" y="12" font-size="10" text-anchor="middle" fill="#183532" font-weight="700">N</text><path d="M22 14L16 32L22 28Z" fill="#c26749"/><path d="M22 14L28 32L22 28Z" fill="#873c2a"/></svg></button>
+ <div class="panel stack"><button id="plus" data-icon="plus" title="Приблизить" aria-label="Приблизить"></button><button id="minus" data-icon="minus" title="Отдалить" aria-label="Отдалить"></button></div>
+ <div class="panel stack"><button id="left" data-icon="left" title="Поворот влево" aria-label="Поворот влево"></button><button id="right" data-icon="right" title="Поворот вправо" aria-label="Поворот вправо"></button></div>
+ <button id="fit" class="panel icon" data-icon="fit" title="Весь район" aria-label="Весь район"></button>
+</div>
+<div class="panel ui" id="detail" hidden></div>
+<div class="panel ui" id="tour"></div>
+<div class="panel ui" id="gardensMenu" hidden>
+ <div class="row heading">Дворы<button class="icon" id="hideYards" aria-label="Закрыть" data-icon="close"></button></div>
+ <button data-yard="gardenV">Vista и Parkview</button>
+ <button data-yard="gardenA">Arcadia и Aurora</button>
+ <button data-yard="gardenS">Simfonija</button>
+ <button data-yard="court">Riviera и Perla</button>
+</div>
+<div id="scale" class="ui"><span></span><i></i></div>
+<div id="credit" class="ui"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></div>
+<div id="walkUI" hidden>
+ <div id="look"></div>
+ <div id="walkTop">
+  <button class="panel" id="walkBack" data-icon="map" aria-label="Вернуться на карту">Карта</button>
+  <div class="segments panel" id="tracks"><button id="shore" data-icon="walk">Берег</button><button id="sail"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24" width="19" height="19"><path d="M7 10V6h10v4M12 6V3M3 12l9-3 9 3-3 6H6ZM2 21q2-2 5 0t5 0 5 0 5 0"/></svg>С реки</button><button id="streets">Улицы</button></div>
+  <button class="lightMode panel icon" id="walkTime" data-icon="moon" aria-label="Вечер"></button>
+ <div id="walkTools"><button class="panel" id="placeInWalk" hidden>Карточка</button><button class="panel" id="near" data-icon="store">Рядом</button><button class="panel" id="sunSeason" aria-pressed="true" title="Показать или скрыть летнюю мебель">☀ Лето</button></div>
+ <button class="panel icon photoButton" id="photoWalk" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+ </div>
+ <div id="walkFoot">
+  <div id="walkHint">Потяните за вид, чтобы осмотреться. Удерживайте стрелку для движения.</div>
+  <div class="panel" id="walkBar">
+   <div id="stopper"><button data-icon="prev" id="stopPrev" aria-label="Предыдущий вид"></button><label><small id="distance"></small><span id="stopName"></span><select id="walkStop" aria-label="Точки обзора"></select></label><button data-icon="next" id="stopNext" aria-label="Следующий вид"></button></div>
+   <div id="motion">
+    <button id="goBack" data-icon="down" title="Назад по маршруту · S" aria-label="Идти назад"></button>
+    <button id="goPlay" data-icon="play" class="primary" aria-label="Автопрогулка"></button>
+    <button id="goNext" data-icon="up" title="Вперёд по маршруту · W" aria-label="Идти вперёд"></button>
+    <button id="speed" title="Скорость движения">1×</button>
+    <button id="direct" data-icon="target" aria-label="Вернуть направление" title="Вернуть направление"></button>
+   </div>
+   <input type="range" min="0" step=".1" value="0" id="travel" aria-label="Положение на маршруте">
+  </div>
+ </div>
+ <a id="walkCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>
+</div>
+<div id="studio" hidden>
+ <div id="surface"></div><div id="studioDrag"></div>
+ <button class="panel" id="backMap" data-icon="map">Карта</button>
+ <div id="facadeTabs" class="panel segments"></div>
+ <section id="studioInfo">
+  <div class="overline"><span id="whichLine">ПЕРВАЯ ЛИНИЯ</span> <b id="studioIndex"></b></div>
+  <h2 id="studioName"></h2>
+  <div id="studioStats"></div>
+  <p id="studioDesc"></p>
+  <div class="studyActions"><button id="locate" data-icon="target">На карте</button><button id="studioGLB" data-icon="download">GLB</button></div>
+ </section>
+ <div id="zoomSet" class="panel stack">
+  <button class="lightMode" id="lightStudio" title="Вечер" aria-label="Вечер" data-icon="moon"></button>
+ <button class="photoButton" id="photoStudio" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+  <button id="zoomIn" data-icon="plus" aria-label="Приблизить"></button>
+  <button id="restoreAngle" data-icon="fit" aria-label="Сбросить вид"></button>
+  <button id="zoomOut" data-icon="minus" aria-label="Отдалить"></button>
+ </div>
+ <div id="studioBottom">
+  <div id="lines" class="panel segments"><button id="line1">Первая линия</button><button id="line2">Вторая линия</button></div>
+  <div class="panel" id="picker"><button id="prevHouse" data-icon="prev" aria-label="Предыдущий дом"></button><div id="facadeList"></div><button id="nextHouse" data-icon="next" aria-label="Следующий дом"></button></div>
+ </div>
+ <div id="studyCredit">© OpenStreetMap contributors · ODbL</div>
+</div>
+<section id="photo" class="panel" aria-label="Свет и камера" hidden>
+ <div class="row heading">Свет и камера<button id="hidePhoto" class="icon" data-icon="close" aria-label="Закрыть"></button></div>
+ <div id="times" class="choice"><button data-hour="day">День</button><button data-hour="amber">Закат</button><button data-hour="dusk">Вечер</button></div>
+ <div id="glass"><div class="eyebrow">Приближение</div><div class="choice"><button data-zoom="1">1×</button><button data-zoom="1.6">1,6×</button><button data-zoom="2.5">2,5×</button></div></div>
+ <div class="sceneChecks">
+  <label>Фоторежим<input type="checkbox" id="photoFilm"></label>
+  <label>Движение в сцене<input type="checkbox" id="photoMotion"></label>
+ </div>
+ <button class="primary" data-icon="camera" id="capture">Сохранить кадр</button>
+ <button class="secondary" id="openScenes">Ракурсы района</button>
+ <div class="fine">JPEG без интерфейса. Для слабых устройств можно отключить фоторежим.</div>
+</section>
+<div id="places" class="shade" hidden role="dialog" aria-labelledby="plTitle" aria-modal="true">
+ <section id="placeBox">
+  <header class="plHeader">
+   <button id="plBack" data-icon="prev" aria-label="Вернуться к списку"></button>
+   <div><h2 id="plTitle">Каталог</h2><span id="plCountAll"></span></div>
+   <button id="plCsv" title="Выгрузить отфильтрованный список" data-icon="download">CSV</button>
+   <button class="icon" id="plClose" data-icon="close" aria-label="Закрыть каталог"></button>
+  </header>
+  <div class="plSidebar">
+   <div class="plFilters">
+    <label class="plSearch"><span data-icon="search"></span><input id="plQuery" type="search" placeholder="Название, адрес или услуга" autocomplete="off" aria-label="Поиск по каталогу"></label>
+    <div class="plPair"><select id="plKind" aria-label="Категория"><option value="">Все категории</option></select>
+    <select id="plArea" aria-label="Место"><option value="">Весь район</option><option value="city">Вне Galerija</option><option value="w542341429">Galerija</option></select></div>
+    <select id="plMatch" aria-label="Точность привязки"><option value="">Все места</option><option value="outdoor">Есть летняя терраса</option><option value="modeled">Терраса в 3D</option><option value="bars">Бары и пабы</option><option value="maxi">Maxi и Maxi Go</option><option value="new">Добавлены в v7</option><option value="photo">Есть фото вывески</option><option value="face">Фасад в 3D</option><option value="scheme">Есть на поэтажном плане</option></select>
+    <div class="plSummary"><span id="plCount" aria-live="polite"></span><button id="plClear" hidden>Сбросить</button></div>
+   </div>
+   <div id="plList"></div>
+  </div>
+  <div id="plPage"></div>
+  <footer><span>Срез на 20.12.2026 · Данные могут меняться</span><span>© OpenStreetMap contributors · Galerija · BW</span></footer>
+ </section>
+</div>
+<div class="shade" hidden id="scenes" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+ <div class="panel"><header><h2 id="galleryTitle">Ракурсы района</h2><button id="hideScenes" class="icon" data-icon="close" aria-label="Закрыть"></button></header>
+ <section id="scenesGrid"></section>
+ <footer><span>Выберите кадр, чтобы открыть его в 3D с таким же светом.</span><span>© OpenStreetMap contributors · ODbL</span></footer></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="help" class="shade" hidden><div class="modal panel">
+ <div class="row heading">О карте<button class="icon" id="closeInfo" aria-label="Закрыть" data-icon="close"></button></div>
+ <p>Район от места старого трамвайного моста до Galerija. В глубину карта доходит до бывшего железнодорожного вокзала и Савской площади.</p>
+ <h3>Каталог</h3><p>Откройте «Каталог» внизу карты. Укажите название, часть адреса или услугу. Можно выбрать здание, оставить только места вне Galerija или посмотреть кофейни. CSV сохраняет текущую выборку. У торгового центра 0 означает уровень улицы.</p>
+ <p>Кнопки под поиском отмечают на карте магазины Maxi, бары, кафе и террасы. Кнопка со счётчиком открывает весь список выбранной категории. Если подписи перекрываются, приблизьте карту. Точка у здания указывает на адрес. Для точных сведений откройте карточку.</p>
+ <p>В режиме прогулки нажмите «Рядом», чтобы увидеть места вблизи камеры. Расстояния примерные, по прямой. Для внутренних помещений Galerija откройте поэтажный план. «Лето» включает или убирает уличную мебель. Расстановка приблизительная, работа площадок зависит от сезона. На карточках есть ссылки на подтверждения. У магазинов Maxi без фотографии конкретного входа вывеска воспроизведена по образцу сети. Эти надписи можно отключить в слоях.</p>
+ <p>Нажмите на фасадную вывеску в режиме прогулки, чтобы открыть карточку. «Есть фото вывески» означает, что есть фотография с названием. Её положение и шрифт в модели приблизительны. Витрины в режиме «Бренды по плану ТЦ» показывают арендатора соответствующего помещения по схеме Galerija. Фактический вид наружной надписи в этих случаях не подтверждён.</p>
+ <p>Источники по каждой записи открываются в карточках. Состав мест может меняться. Адрес здания или отметка на плане не указывают точный вход. Арендаторы, для которых не определено помещение, остаются в каталоге без новой вывески.</p>
+ <h3>Управление</h3><p>Тяните карту одним пальцем или мышью. Два пальца меняют масштаб и поворачивают камеру. На компьютере для поворота и наклона удерживайте правую кнопку или Shift. Нажмите на дом, чтобы открыть его карточку.</p>
+ <p>В «Ракурсах» нажмите на миниатюру, чтобы открыть место в 3D с тем же освещением. На вертикальном экране угол обзора шире. Миниатюры показывают исходную сцену, даже если вы заменили часть зданий.</p>
+ <p>Значок камеры открывает настройки «День», «Закат» и «Вечер». Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
+ <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру, выберите другой ракурс из списка или стрелками. Планировки интерьеров условны. Движение транспорта и людей смоделировано.</p>
+ <p>«Прогулка» открывает два маршрута. Потяните за вид, чтобы осмотреться. Удерживайте стрелки или W и S для движения вдоль маршрута. Клавиши A и D позволяют сместиться в сторону. Кнопка ▶ и пробел запускают и останавливают движение. Внизу можно выбрать точку обзора и скорость. Esc возвращает на карту.</p>
+ <p>Маршруты служат для обзора модели. Дальний фон, освещение, интерьеры, мебель и транспорт условны. Данные не предназначены для навигации.</p>
+ <p>В меню «Дворы» есть четыре вида на общие сады и площадки. В режиме «Фасады» доступны 13 домов. Выберите линию внизу экрана, затем дом по названию. Потяните за модель, чтобы повернуть её. Сдвиньте вид двумя пальцами или перетащите с зажатой клавишей Shift.</p>
+ <p>Значок луны переключает карту, прогулку и фасады с дневного света на вечерний. Чтобы вернуться, нажмите на солнце. Свет в окнах и на улицах условный. Он сохраняется в HTML. В GLB остаются геометрия и материалы.</p>
+ <h3>Точность</h3><p>Контуры зданий и улиц взяты из OpenStreetMap в декабре 2026 года. Этажность секций может включать первый уровень. Высота большинства домов рассчитана по этажам. Фасады, кровли и озеленение смоделированы приближённо. Для Perla и Riviera ориентиром служили планы и визуализации архитекторов. Статус сдачи домов не проверялся.</p>
+ <p>Три проектных корпуса и исторический мост включаются в меню слоёв. Краны, ограждения и фундаменты на стройплощадках условны. Положение техники и стадия работ не отражают фактическое состояние.</p>
+ <h3>Использование в проектах</h3><p>В режиме 3D можно скачать текущую сцену или отдельный дом в GLB. Для замены подойдёт автономная модель GLB 2.0 в метрах. После замены сохраните карту в новый HTML. В файл войдут ваши модели и настройки слоёв.</p>
+ <button class="primary" id="saveMap" data-icon="download">Сохранить карту HTML</button>
+ <button class="secondary" style="margin-top:7px" id="exportAll" data-icon="download">Скачать сцену GLB</button>
+ <button class="secondary" style="margin-top:7px" id="exportFirst">Скачать первую линию GLB</button>
+ <button class="secondary" style="margin-top:7px" id="exportSecond">Скачать вторую линию GLB</button>
+ <button class="secondary" style="margin-top:7px" id="exportQuay">Скачать набережную GLB</button>
+ <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 6.0 · Three.js r170.</p>
+</div></div>
+<input hidden id="file" type="file" accept=".glb">
+<div id="loading"><strong>Belgrade Waterfront</strong><small>© OpenStreetMap contributors · ODbL</small><span>Загружаю карту…</span></div>
+<script type="application/json" id="custom-state">{}</script>
+<!--LICENSE--><script>/*APP*/</script></body></html>
