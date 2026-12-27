@@ -29,6 +29,6 @@ export function createSkyPanel({icon,flags,setTime,setWeather,setMotion,sound,cl
  for(const b of document.querySelectorAll('.lightMode'))b.onclick=toggle;
  $('skyPlay').onclick=()=>run();$('hideSky').onclick=hide;$('walkSound').onclick=()=>noise();
  $('skySound').onchange=e=>noise(e.target.checked);$('skyMotion').onchange=e=>setMotion(e.target.checked);
- document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('.lightMode,#look,#view,#walkFoot,#walkTools'))hide()},true);
+ document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('.lightMode,#look,#flyLook,#flyFoot,#view,#walkFoot,#walkTools'))hide()},true);
  return {refresh,toggle,hide,run,noise,get running(){return running},get active(){return !panel.hidden}}
 }

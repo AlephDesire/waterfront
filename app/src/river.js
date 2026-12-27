@@ -206,20 +206,22 @@ export function createReflections(scene,district,renderer){
   const shadow=renderer.shadowMap,refresh=shadow.needsUpdate,dirty=shadow.enabled&&refresh;
   const key=[shadow.enabled,w,h,scene.background?.uuid,scene.background?.version,...layers.map(o=>o.visible)].join('|');
   uniforms.savaStrength.value=amount;
+  const high=perspective&&camera.position.y>30;
   // Reproject the last image for small steps between updates. Rebuild as
   // soon as the camera stops, then animate only the surface until it moves.
   if(savedKey===key&&!dirty){
    // Boats, trams and people go on moving in the mirror of a still camera.
    if(lastVP.equals(vp)&&(!boats||time>=savedTime&&time-savedTime<(small?.42:walking?.16:.3)))return;
-   if(perspective&&walking&&moving&&time>=savedTime&&time-savedTime<(small?.098:.058)
-      &&lastPos.distanceToSquared(camera.position)<.6&&lastDir.dot(direction)>.998)return
+   if(perspective&&walking&&moving&&time>=savedTime&&time-savedTime<(high?small?.2:.1:small?.098:.058)
+      &&lastPos.distanceToSquared(camera.position)<(high?9:.6)&&lastDir.dot(direction)>.998)return
   }
   const mirrored=perspective?eye:map;
   if(!reflectCamera(camera,mirrored)){uniforms.savaStrength.value=0;return}
   uniforms.savaVP.value.multiplyMatrices(mirrored.projectionMatrix,mirrored.matrixWorldInverse);
   target.setSize(w,h);
   const prior=renderer.getRenderTarget(),automatic=shadow.autoUpdate;
-  water.visible=false;
+  // The rivers further out share this material and cannot be in the mirror.
+  const city=water.userData.city;water.visible=false;if(city)city.visible=false;
   shadow.autoUpdate=shadow.needsUpdate=false;
   try{
    renderer.setRenderTarget(target);
@@ -227,7 +229,7 @@ export function createReflections(scene,district,renderer){
    renderer.render(scene,mirrored);
   }finally{
    renderer.setRenderTarget(prior);
-   water.visible=true;
+   water.visible=true;if(city)city.visible=true;
    shadow.autoUpdate=automatic;
    shadow.needsUpdate=refresh;
   }

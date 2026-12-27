@@ -34,7 +34,7 @@ export function createPhoto({flags,renderer,walk,studio,render,stamp,updateLayer
  }
  function capture(){
   button.disabled=true;
-  const mode=walk.active?(walk.spot>=0?'Street':walk.boat?'Sava':'Promenade'):studio.active?studio.id:'District';
+  const mode=walk.active?walk.kind:studio.active?studio.id:'District';
   const file='BW_'+mode+'_'+stamp()+'_'+new Date().toISOString().replaceAll(':','-').slice(0,19)+'.jpg';
   try{
    const c=still();

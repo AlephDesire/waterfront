@@ -437,7 +437,7 @@ export function updateWalkers(group,timeSeconds,camera,walking){
  for(const b of group.children)b.count=0;
  const eye=camera?.position;
  // Street people are drawn only where they can be told apart.
- const reach=walking?165:0,close=!walking&&camera&&camera.top-camera.bottom<520,share=crowd();
+ const above=walking&&eye?Math.max(0,eye.y-2.5):0,reach=walking?above>12?290:165:0,close=!walking&&camera&&camera.top-camera.bottom<520,share=crowd();
  const rainy=air.rain>.4,foul=air.rain>.3||air.snow>.3,sunlit=air.sunLike&&air.cover<.5&&air.elevation>4,vx=air.vector.x,vz=air.vector.z,slant=atan2(-vx,-vz),out=.63/(hypot(vx,vz)||1);
  if(camera){camera.updateMatrixWorld();frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))}
  for(let i=0;i<people.length;i++){
@@ -450,7 +450,7 @@ export function updateWalkers(group,timeSeconds,camera,walking){
   if(p.pair)m-=.23+1.06*(interval(m,start-12,end+10,19)+interval(m,759,1018,12));
   if(m<0)m+=length;
   const [x,y,z,angle]=p.route?stroll(p,time):p.seat||place(m,dir,p.pair,p.jitter);
-  const d=walking&&eye?hypot(x-eye.x,z-eye.z):Infinity;
+  const d=walking&&eye?hypot(x-eye.x,z-eye.z,above):Infinity;
   if(walking&&d>355)continue;
   // Do not fill the entire viewport with a shoulder while the user
   // steps to a side at the narrowest stretch by the survey benches.

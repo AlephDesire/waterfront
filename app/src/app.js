@@ -19,6 +19,7 @@ import {readyRetail,setRetailLight,updateRetail} from './retail.js';
 import {setBalconyLight} from './balconies.js';
 import {applySurfaces,setSurfaceLight,readySurfaces} from './envelope.js';
 import {createWalk} from './walk.js';
+import {createAloft} from './aloft.js';
 import {createStores} from './stores.js';
 import {rooms,byPlace,toWorld} from './rooms.js';
 import {createHall} from './inside.js';
@@ -43,6 +44,8 @@ const icons={
  door:'M4 21V4l10-2v20L4 21ZM14 5h6v16h-6M10.6 12h.06',
  store:'M3 9l2-6h14l2 6c0 3-4 4-6 1-1 3-5 3-6 0-2 3-6 2-6-1ZM5 12v9h14v-9M10 21v-6h4v6',
  camera:'M9 5l1-2h4l1 2h4a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3H9ZM16.3 13a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0M18 9h.06',
+ drone:'M9 10h6v4H9ZM9 10L5.5 6.5M15 10l3.5-3.5M9 14l-3.5 3.5M15 14l3.5 3.5M8 5.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ tower:'M8 21V6l4-4 4 4v15M5 21h14M10.5 9h3M10.5 13h3M10.5 17h3',
  walk:'M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M5 13l1-4 5-2 4 5 4 1 M12 8l-2 7 5 2 2 5 M10 15l-1 4-4 3',
  play:'M7 4L20 12 7 20Z',pause:'M8 5v14M16 5v14',up:'M5 15l7-7 7 7',
  rain:'M7 15a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.5 8 3.6 3.6 0 0 1 18 15M8.5 17l-1 4M12.7 17l-1 4M17 17l-1 4',
@@ -66,7 +69,7 @@ const all=[...D.buildings,...future],records=new Map(all.map(b=>[b.id,b])),ctx=p
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rad=Math.PI/180;
 const tower='w670824807',mall='w542341429',station='w23653372';
-let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
+let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,aloft,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
 const scenes=gallery({before:()=>{closeMenus();photo?.hide();skyPanel?.hide();$('help').hidden=true}});
 const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
 for(const k of Object.keys(flags))if(typeof customState.layers?.[k]==='boolean')flags[k]=customState.layers[k];
@@ -79,6 +82,9 @@ const cam={x:0,z:0,lift:0,span:800,angle:-120*rad,pitch:.7},ray=new T.Raycaster(
 let frame=null,anim=null,dirty=true;
 const v=new T.Vector3(),tmp=new T.Vector3();
 function toast(text,ms=3800){$('toast').hidden=false;$('toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
+// Either of the two modes with a perspective camera.
+const eyes={get active(){return !!(walk?.active||aloft?.active)},get kind(){return aloft?.active?aloft.phase==='drone'?'Drone':'Kula':walk.spot>=0?'Street':walk.boat?'Sava':'Promenade'},get zoom(){return aloft?.active?aloft.zoom:walk.zoom},setZoom(v){aloft?.active?aloft.setZoom(v):walk.setZoom(v)}};
+function ground(){if(walk?.active)walk.close();if(aloft?.active)aloft.close()}
 async function build(){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  if(!gl){inPlan=true;return}
@@ -106,14 +112,18 @@ async function build(){
  stores=createStores({scene,district,D,flags,renderer});
  hall=createHall({renderer,flags,small:()=>small,atmosphere:skies.context.getObjectByName('Atmosphere'),blocked:()=>district.models.get(MALL)?.override});
  walk=createWalk({stores,mall:hall,scene,renderer,relight:()=>relight(),sun,flags,icon,invalidate,drawView,
-   enter:()=>{if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
+   enter:()=>{aloft?.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
+   leave:()=>{updateLayers();resize()}
+ });
+ aloft=createAloft({renderer,skies,scene,district,D,flags,icon,drawView,invalidate,relight:()=>relight(),toast,small:()=>small,ratio:()=>dpr,
+   enter:()=>{if(walk.active)walk.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();stores.clear();$('help').hidden=true},
    leave:()=>{updateLayers();resize()}
  });
  sound=createSound({motor,trams,boats,shore:shoreline.points});
  skyPanel=createSkyPanel({icon,flags,setTime,setWeather,sound,closeMenus,toast,setMotion:v=>{flags.motion=v;updateLayers()}});
- photo=createPhoto({flags,renderer,walk,studio,render,stamp:()=>clock(air.hour).replace(':','-')+(air.weather==='clear'?'':'_'+air.weather),updateLayers,toast,invalidate,closeMenus});
+ photo=createPhoto({flags,renderer,walk:eyes,studio,render,stamp:()=>clock(air.hour).replace(':','-')+(air.weather==='clear'?'':'_'+air.weather),updateLayers,toast,invalidate,closeMenus});
  await Promise.all([readyPaving(),readyRetail(),readySurfaces()]);
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(walk.active)walk.close();if(studio.active)studio.close();mode(true);toast('Временно включён план района')});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ground();if(studio.active)studio.close();mode(true);toast('Временно включён план района')});
  canvas.addEventListener('webglcontextrestored',()=>{updateLayers();mode(false)});
 }
 function home(){
@@ -122,7 +132,7 @@ function home(){
 }
 function resize(first=false){
  let before=small;small=mobile();width=view.clientWidth;height=view.clientHeight;ratio=width/height;dpr=Math.min(window.devicePixelRatio||1,small?1.68:2,Math.max(1,Math.sqrt(2950000/(width*height))));
- if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(width,height,false)}
+ if(renderer){if(aloft?.active)aloft.resized();else renderer.setPixelRatio(dpr);renderer.setSize(width,height,false)}
  plan.width=Math.ceil(width*dpr);plan.height=Math.ceil(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
  if(first||before!==small||tourKey==='home'){anim=null;Object.assign(cam,home());activeTour('home');if(selected&&!first){activeTour(selected);focus(records.get(selected),0)}}
  invalidate()
@@ -142,10 +152,10 @@ function updateCamera(){
  camera.lookAt(x,lift,z);camera.updateMatrixWorld()
 }
 function noise(cam,walking){
- if(sound.on){const p=cam.position,e=cam.matrixWorld.elements;sound.update({eye:{x:p.x,y:p.y,z:p.z,boat:walking&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?walk.within:null,mall:walking&&walk.hall?hall.riding?'ride':'walk':null,span:cam.top-cam.bottom,active:true})}
+ if(sound.on){const p=cam.position,e=cam.matrixWorld.elements,fly=aloft.active;sound.update({rotor:fly?aloft.rotor:0,eye:{x:p.x,y:p.y,z:p.z,boat:walking&&!fly&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?(fly?aloft.within:walk.within):null,mall:walking&&walk.hall?hall.riding?'ride':'walk':null,span:cam.top-cam.bottom,active:true})}
 }
 function drawView(cam,walking,moving){
- const now=performance.now()*.001;
+ const now=performance.now()*.001,fly=aloft.active,within=fly?aloft.within:walk.within;
  const dt=previousT&&!document.hidden?clamp(now-previousT,0,.18):0;
  if(flags.motion)lifeT+=dt;
  previousT=now;
@@ -153,10 +163,11 @@ function drawView(cam,walking,moving){
  if(skyPanel.running&&dt){air.hour+=dt*.34;if(air.hour>=24)air.hour=5;relight(true)}
  wx.z=lifeT%600;skies.tick(lifeT);
  if(walking&&walk.hall){noise(cam,true);hall.draw(lens,cam,lifeT);return}
+ if(fly)aloft.deck.update(cam,lifeT,flags.people);
  updateTrees(district.trees,cam,walking);
  updateMotor(motor,lifeT,air.headlights,cam);
  updateWalkers(walkers,lifeT,cam,walking);trams.update(lifeT,cam,walking);boats.update(lifeT);
- fallout.update(cam,walking,lifeT,walk?.within,renderer.domElement.height);
+ fallout.update(cam,walking,lifeT,within,renderer.domElement.height);
  noise(cam,walking);
  // Still assets stay available to the glTF exporter in their standard poses.
  const cars=district.traffic.visible,falling=fallout.group.visible;
@@ -165,13 +176,14 @@ function drawView(cam,walking,moving){
   fallout.group.visible=false;
   reflection(cam,{air,small,moving,walking,time:lifeT,boats:flags.motion&&flags.boats});
   fallout.group.visible=falling;
-  lens.draw(scene,cam,flags,small,!!(walking&&walk.within));
+  lens.draw(scene,cam,flags,small,!!(walking&&(within||cam.position.y>60)));
  }finally{district.traffic.visible=cars;fallout.group.visible=falling}
  if(!walking&&flags.motion&&!moving&&!document.hidden&&(flags.traffic||flags.people||flags.boats||falling))
   tickTimer=setTimeout(invalidate,falling?(small?70:42):cam.top-cam.bottom<370?47:115)
 }
 function render(){
  clearTimeout(tickTimer);
+ if(aloft?.active){canvas.hidden=false;plan.hidden=true;aloft.draw();return}
  if(walk?.active){canvas.hidden=false;plan.hidden=true;walk.draw();return}
  if(sound?.on&&(inPlan||studio?.active))sound.update({eye:cam,dir:{x:1,z:0},active:false});
  if(studio?.active){canvas.hidden=false;plan.hidden=true;studio.draw();return}
@@ -238,7 +250,7 @@ function relight(coarse=false,steady=false){
  setHour(air.hour);flags.dusk=air.dusk>.5;flags.amber=!flags.dusk&&air.gold>.7;
  const now=performance.now(),fine=!coarse||now-probeAt>(small?900:380);if(fine)probeAt=now;
  cycle.set(air,false);setRetailLight(district.retail,air.dusk);setBalconyLight(air.dusk);setQuayLight(district.quay,air.quay);setSurfaceLight(air.dusk);
- skies.set(scene,studio.scene,air,!!walk?.active,!fine);
+ skies.set(scene,studio.scene,air,eyes.active,!fine);
  if(!steady&&(!coarse||now-shadowAt>(small?320:130))){shadowAt=now;renderer.shadowMap.needsUpdate=true}
  reflection.invalidate();clearTimeout(settle);if(coarse)settle=setTimeout(relight,240);
  document.body.classList.toggle('dusk',flags.dusk&&!inPlan);skyPanel?.refresh();invalidate()
@@ -316,7 +328,7 @@ function activeTour(k){
  }
 }
 function inspect(id=second[0]){
- if(walk?.active)walk.close();
+ ground();
  if(!studio){toast('Для просмотра фасадов нужен WebGL 2');return}
  if(inPlan)mode(false);
  anim=null;closeMenus();studio.open(id);invalidate()
@@ -327,7 +339,8 @@ function jump(key){
  if(key==='home')pins.clear();
  if(key==='gallery'){if(walk)scenes.open();return}
  if(key==='walk'||key==='sail'||key==='street'){if(walk)key==='street'?walk.visit(0):walk.open(4,key==='sail');else toast('Для прогулки нужен WebGL 2');return}
- if(walk?.active)walk.close();
+ ground();
+ if(key==='deck'||key==='drone'){if(!aloft)toast('Для вида сверху нужен WebGL 2');else key==='deck'?aloft.openDeck():aloft.openDrone();return}
  if(key==='facades'){inspect(frontIDs.includes(selected)?selected:tourKey==='river'||tourKey==='court'?first[0]:tourKey==='northline'?second[5]:second[0]);return}
  closeMenus();deselect();activeTour(key);
  if(key==='home'){fly(home());return}
@@ -399,6 +412,7 @@ function drawCard(b){
  panel.innerHTML='<div class="row kicker">'+label+'<button class="icon" aria-label="Закрыть" id="closeCard">'+icon('close')+'</button></div><h2>'+esc(b.name)+'</h2>'+
  (b.address&&b.address!==b.name?'<div class="sub">'+esc(b.address)+'</div>':'')+
  (place?'<button id="placeCard"><span>'+esc(place.name)+'<small>'+esc(place.detail||place.category)+(place.floor!=null?' · Этаж '+esc(place.floor):'')+'</small></span>'+icon('next')+'</button>':'')+
+ (id===tower&&aloft&&!override?'<button id="goUp" class="secondary">'+icon('tower')+'Подняться на смотровую</button>':'')+
  (id===MALL&&walk&&!override?'<button id="goInside" class="secondary">'+icon('door')+'Войти внутрь</button>':'')+
  (directory.byBid.has(id)?'<button id="inHouse" class="secondary">'+icon('store')+'Места в здании · '+directory.byBid.get(id).length+'</button>':'')+
  '<div class="stats"><div><strong>'+(estimate?'≈ ':'')+number(b.height)+' м</strong><span>Высота</span></div><div><strong>'+(!b.mapped&&!planned?'≈ ':'')+b.levels+'</strong><span>'+levelText+'</span></div></div>'+
@@ -407,6 +421,7 @@ function drawCard(b){
  '<div class="actions"><button id="focus" class="primary">'+icon('target')+'К зданию</button><button id="oneGLB" class="icon" title="Скачать модель GLB" aria-label="Скачать модель GLB">'+icon('download')+'</button></div>'+
  (district&&frontIDs.includes(id)?'<button id="inspect" class="secondary">'+icon('house')+'Смотреть фасады</button>':'')+
  (district?'<div class="replace"><button id="replace">'+icon('upload')+'Заменить моделью GLB</button>'+(override?'<div class="adjust">'+[['yaw','Угол, °'],['scale','Масштаб'],['dx','Восток, м'],['dz','Юг, м'],['dy','Вверх, м']].map(([k,l])=>'<label>'+l+'<input type="number" step="'+(k==='scale'?.01:1)+'" value="'+meta[k]+'" id="param-'+k+'"></label>').join('')+'<button id="keep" class="secondary">Сохранить карту HTML</button><button id="restore">Вернуть исходную модель</button></div>':'')+'</div>':'');
+ if($('goUp'))$('goUp').onclick=()=>aloft.openDeck();
  if($('goInside'))$('goInside').onclick=()=>walk.enterMall();
  if($('inHouse'))$('inHouse').onclick=()=>directory.show({bid:id});
  if($('placeCard'))$('placeCard').onclick=()=>directory.show({id:place.id});
@@ -507,8 +522,8 @@ function yards(){
  for(const btn of yardsMenu.querySelectorAll('[data-yard]'))btn.classList.toggle('active',tourKey===btn.dataset.yard);
  invalidate()
 }
-for(let [key,name] of [['home','Весь район'],['catalog','Каталог'],['shops','Внутрь'],['gallery','Ракурсы'],['walk','Прогулка'],['sail','С реки'],['street','Улицы'],['facades','Фасады'],['second','Вторая линия'],['northline','Север'],['river','Набережная'],['court','Дворы'],[tower,'Kula'],['park','Парк'],[mall,'Galerija'],[station,'Вокзал']]){
- const b=document.createElement('button');b.innerHTML=(key==='shops'?icon('door'):key==='catalog'?icon('store'):key==='home'?icon('map'):key==='walk'?icon('walk'):key==='facades'?icon('house'):'')+name;b.dataset.key=key;b.onclick=key==='court'?yards:()=>jump(key);$('tour').append(b)
+for(let [key,name] of [['home','Весь район'],['catalog','Каталог'],['shops','Внутрь'],['gallery','Ракурсы'],['walk','Прогулка'],['sail','С реки'],['street','Улицы'],['deck','Смотровая'],['drone','Дрон'],['facades','Фасады'],['second','Вторая линия'],['northline','Север'],['river','Набережная'],['court','Дворы'],[tower,'Kula'],['park','Парк'],[mall,'Galerija'],[station,'Вокзал']]){
+ const b=document.createElement('button');b.innerHTML=(key==='shops'?icon('door'):key==='catalog'?icon('store'):key==='home'?icon('map'):key==='walk'?icon('walk'):key==='deck'?icon('tower'):key==='drone'?icon('drone'):key==='facades'?icon('house'):'')+name;b.dataset.key=key;b.onclick=key==='court'?yards:()=>jump(key);$('tour').append(b)
 }
 function hit(x,y){
  if(inPlan){
@@ -556,16 +571,16 @@ window.addEventListener('keydown',e=>{
  if(skyPanel?.active&&e.key==='Escape'){skyPanel.hide();e.preventDefault();return}
  if(e.target.id==='skyHour')return;
  if(photo?.active&&e.key==='Escape'){photo.hide();e.preventDefault();return}
- if(walk?.active){walk.key(e);return}if(studio?.active){studio.key(e);return}if(e.key==='Escape'){if(!$('help').hidden)$('help').hidden=true;else if(!yardsMenu.hidden)closeMenus();else if(!$('layers').hidden||!$('results').hidden)closeMenus();else deselect();return}
+ if(aloft?.active){aloft.key(e);return}if(walk?.active){walk.key(e);return}if(studio?.active){studio.key(e);return}if(e.key==='Escape'){if(!$('help').hidden)$('help').hidden=true;else if(!yardsMenu.hidden)closeMenus();else if(!$('layers').hidden||!$('results').hidden)closeMenus();else deselect();return}
  if(e.target.tagName==='INPUT'||!$('help').hidden)return;
  const id={'+':'plus','=':'plus','-':'minus',ArrowLeft:'left',ArrowRight:'right',Home:'fit'}[e.key];if(id){e.preventDefault();$(id).click()}
 });
 window.addEventListener('resize',()=>{
  resize();
- if(!selected&&!walk?.active&&!studio?.active&&pins.scope)pins.show(pins.scope)
+ if(!selected&&!eyes.active&&!studio?.active&&pins.scope)pins.show(pins.scope)
 });
-const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false)},
- onMap:p=>{if(walk?.active)walk.close();if(studio?.active)studio.close();select(p.bid,true,p)},
+const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false);aloft?.setCruise(false)},
+ onMap:p=>{ground();if(studio?.active)studio.close();select(p.bid,true,p)},
  canWalk:p=>!!walk&&!district?.models.get(p.bid)?.override,
  canEnter:p=>!!walk&&(byPlace.has(p.id)||inMall.has(p.id))&&!district?.models.get(p.bid)?.override,
  onEnter:(p,inside=true)=>{
@@ -648,10 +663,13 @@ $('look').addEventListener('pointerup',e=>{
  if(nearest)directory.show({id:nearest});
  else if(unit)toast('Условный магазин. Настоящий арендатор этого помещения в источниках не найден.',4200)
 });
+// #air=deck and #air=drone open the views from above directly.
+function aloftFromURL(){const to=new URLSearchParams(location.hash.slice(1)).get('air');if(aloft&&(to==='deck'||to==='drone'))jump(to)}
+window.addEventListener('hashchange',aloftFromURL);
 async function init(){
  small=mobile();await build();await restoreModels();makeLayers();resize(true);makeLabels();activeTour('home');render();$('loading').hidden=true;
- if(!renderer){document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
+ if(!renderer){for(const k of ['deck','drone'])document.querySelector('[data-key='+k+']').hidden=true;document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
  if(!renderer)toast('WebGL 2 недоступен. Открыт интерактивный план.',6000);
- window.BW={stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL()
+ window.BW={aloft,stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL();aloftFromURL()
 }
 init().catch(e=>{console.error(e);$('loading').lastElementChild.textContent='Ошибка запуска. '+e.message})

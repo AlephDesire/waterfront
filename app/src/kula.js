@@ -10,6 +10,9 @@ import * as THREE from 'three';
  * https://www.marriott.com/en-us/hotels/begxr-the-st-regis-belgrade/photos/
  * Individual floor heights, colours, curtain wall and plant are illustrative.
  */
+// The deck (deck.js) replaces everything above its floor while a visitor is up
+// there. cut holds how much of each index belongs to the storeys below.
+export const crown={ring:null,cut:null};
 export function createKula() {
   const group = new THREE.Group();
   group.name = 'Kula Beograd';
@@ -426,6 +429,7 @@ export function createKula() {
                  162.33,163.17,163.78,164.12,164.3];
   for(let j=0; j<parapet.length-1; j++) {
     const y=parapet[j],h=parapet[j+1];
+    if(y===153.8)crown.cut={'Kula · glazing':glass.indices.length,'Kula · curtain wall and trim':metal.indices.length,'Kula · roofs and services':roofs.indices.length};
     panes(ring(y),ring(h),0x6a91a4,j+40,1.26);
     wall(metal,ring(y,.05),ring(y+Math.min(.079,.4*(h-y)),.05),0x92a9b3);
     fins(ring(y,.082),ring(h,.082),.064,0xc1cfd4);
@@ -480,6 +484,7 @@ export function createKula() {
     object.castShadow=object.receiveShadow=true;
     group.add(object);
   }
+  crown.ring=ring;
   mesh(glass,'Kula · glazing',.19,.09);
   mesh(alloy,'Kula · stainless steel',.24,.26);
   mesh(warm,'Kula · opal letters and lights',.42,.06);

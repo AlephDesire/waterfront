@@ -74,14 +74,14 @@ export async function createSkies(D,renderer){
  const fog=new T.FogExp2(),back=new T.Color();
  const mat=new T.ShaderMaterial({depthWrite:false,side:T.BackSide,
   uniforms:{maps:{value:textures},share:{value:[1,0,0]},spin:{value:[0,0,0]},gain:{value:1},sunVec:{value:new T.Vector3()},radiance:{value:0},warm:{value:0},
-   cloud:{value:new T.Color()},cover:{value:0},stars:{value:0},glow:{value:0},time:{value:0}},
+   cloud:{value:new T.Color()},cover:{value:0},stars:{value:0},glow:{value:0},time:{value:0},veil:{value:0},mist:{value:fog.color}},
   vertexShader:`varying vec3 aim;
   void main(){aim=position;
     vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*aim,1.);
     gl_Position=clip.xyww;
   }`,
   fragmentShader:`varying vec3 aim;
-  uniform sampler2D maps[3];uniform float share[3],spin[3],gain,warm,radiance,cover,stars,glow,time;uniform vec3 sunVec,cloud;
+  uniform sampler2D maps[3];uniform float share[3],spin[3],gain,warm,radiance,cover,stars,glow,time,veil;uniform vec3 sunVec,cloud,mist;
   float hash(vec2 p){return fract(sin(dot(p,vec2(41.31,289.17)))*4375.85);}
   float noise(vec2 p){
    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -112,6 +112,8 @@ export async function createSkies(D,renderer){
     vec3 grey=cloud*mix(1.16,mix(.72,1.2,n),smoothstep(0.,.22,dir.y));
     c=mix(c,grey,smoothstep(0.,1.,cover*1.45-.45*n));
    }
+   // From high up the far land melts into the sky.
+   if(veil>0.)c=mix(c,mist,veil*.94*exp(-max(dir.y,0.)*13.));
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`});
@@ -133,5 +135,5 @@ export async function createSkies(D,renderer){
   scene.background=back.copy(a.back);
   fog.color.copy(a.fog);fog.density=a.haze;scene.fog=walk?fog:null
  }
- return {probe:probe.texture,set,context,refresh(){mixed=''},tick(t){mat.uniforms.time.value=t}}
+ return {probe:probe.texture,set,context,refresh(){mixed=''},veil(v){mat.uniforms.veil.value=v},tick(t){mat.uniforms.time.value=t}}
 }

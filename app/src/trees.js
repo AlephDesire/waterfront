@@ -313,12 +313,12 @@ function populate(info,x,z,active){
 }
 export function updateTrees(group,camera,walking){
  const info=state.get(group);if(!info||!group.visible)return;
- const ortho=camera.isOrthographicCamera,active=walking||!ortho||(camera.top-camera.bottom)/camera.zoom<178;
- info.turf.place(camera.position.x,camera.position.z,walking&&camera.isPerspectiveCamera);
+ const ortho=camera.isOrthographicCamera,high=!ortho&&camera.position.y>45,active=!high&&(walking||!ortho||(camera.top-camera.bottom)/camera.zoom<178);
+ info.turf.place(camera.position.x,camera.position.z,walking&&!ortho&&camera.position.y<14);
  if(!active&&!info.active)return;
  const p=camera.position.clone();
  if(ortho){const d=camera.getWorldDirection(V());if(d.y<-.01)p.addScaledVector(d,-p.y/d.y)}
- if(active!==info.active||Math.hypot(p.x-info.x,p.z-info.z)>1.25)populate(info,p.x,p.z,active)
+ if(active!==info.active||Math.hypot(p.x-info.x,p.z-info.z)>(!ortho&&p.y>8?7:1.25))populate(info,p.x,p.z,active)
 }
 
 // Two ordinary meshes, 109 triangles per tree. No instancing extension or

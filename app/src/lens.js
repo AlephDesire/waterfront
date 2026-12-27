@@ -15,7 +15,7 @@ uniform sampler2D hdr, zBuffer, glow;
 uniform vec2 pixel;
 uniform vec4 frustum;
 uniform vec2 rangeZ;
-uniform float golden,night,parallel,portrait,aoLevel,wet,eyeY;
+uniform float mist;uniform float golden,night,parallel,portrait,aoLevel,wet,eyeY;
 uniform vec3 upward;
 float grain(vec2 uv){
  return fract(52.982*fract(dot(uv,vec2(.06711056,.00583715))));
@@ -103,6 +103,8 @@ void main(){
  float noise=grain(gl_FragCoord.xy);
  vec3 sample0=texture2D(hdr,vUV).rgb;
  float ao=shelter(noise)*aoLevel;
+ // Contact shade fades in the haze like everything else.
+ if(mist>0.){float d=mist*linearDepth(vUV);ao*=exp(-d*d);}
  vec3 local=(texture2D(hdr,vUV+vec2(0.,pixel.y)).rgb+texture2D(hdr,vUV-vec2(0.,pixel.y)).rgb+
   texture2D(hdr,vUV+vec2(pixel.x,0.)).rgb+texture2D(hdr,vUV-vec2(pixel.x,0.)).rgb)*.25;
  vec3 c=sample0+clamp(sample0-local,vec3(-.045),vec3(.045))*.17;
@@ -144,7 +146,7 @@ export function createLens(renderer){
  const frame=new T.WebGLRenderTarget(1,1,{type,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)});
  const ping=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false}),pong=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false});
  const finish=new T.ShaderMaterial({vertexShader,fragmentShader:film,depthWrite:false,depthTest:false,
-   uniforms:u({hdr:frame.texture,zBuffer:frame.depthTexture,glow:pong.texture,pixel:new T.Vector2(),frustum:new T.Vector4(),rangeZ:new T.Vector2(),night:0,golden:0,parallel:0,portrait:0,aoLevel:1,wet:0,eyeY:0,upward:new T.Vector3()})});
+   uniforms:u({hdr:frame.texture,zBuffer:frame.depthTexture,glow:pong.texture,pixel:new T.Vector2(),frustum:new T.Vector4(),rangeZ:new T.Vector2(),night:0,golden:0,parallel:0,portrait:0,aoLevel:1,mist:0,wet:0,eyeY:0,upward:new T.Vector3()})});
  const light=new T.ShaderMaterial({vertexShader,fragmentShader:blur,depthWrite:false,depthTest:false,
    uniforms:u({source:null,axis:new T.Vector2(),extract:0,night:0})});
  const quad=new T.Mesh(geom,finish);quad.frustumCulled=false;
@@ -163,6 +165,7 @@ export function createLens(renderer){
   a.pixel.value.set(1/w,1/h);a.night.value=b.night.value=air.night;
   a.golden.value=air.gold;a.parallel.value=Number(!!camera.isOrthographicCamera);
   a.aoLevel.value=flags.shadows?1:0;
+  a.mist.value=scene.fog&&!camera.isOrthographicCamera?scene.fog.density:0;
   a.wet.value=typeof dry==='number'?dry:dry||camera.isOrthographicCamera?0:air.wet;a.eyeY.value=camera.matrixWorld.elements[13]-ground;
   a.upward.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
   a.rangeZ.value.set(camera.near,camera.far);

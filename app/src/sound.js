@@ -53,7 +53,7 @@ export function createSound({motor,trams,boats,shore}){
    tram:bed(brown,[['bandpass',230,.9]],true),rail:bed(noise,[['bandpass',1450,5]],true),
    water:bed(noise,[['bandpass',640,.5]],true),boat:bed(brown,[['bandpass',95,1.3]],true),
    wind:bed(noise,[['bandpass',330,.9]]),rain:bed(noise,[['highpass',1500],['lowpass',7800]]),roof:bed(noise,[['lowpass',620]]),
-   talk:bed(murmur(),[['lowpass',2300]],true),cricket:bed(noise,[['bandpass',4300,38]])
+   talk:bed(murmur(),[['lowpass',2300]],true),cricket:bed(noise,[['bandpass',4300,38]]),rotor:bed(noise,[['bandpass',310,7]]),whirr:bed(noise,[['bandpass',1240,16]])
   };
   const lfo=(p,f,depth)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=depth;o.connect(g);g.connect(p);o.start()};
   lfo(beds.water.filter[0].frequency,.23,190);lfo(beds.wind.filter[0].frequency,.11,150);
@@ -105,7 +105,7 @@ export function createSound({motor,trams,boats,shore}){
   else{hiss(out,t,.055,v*(inside?.7:1),inside?520:760,1.1);tone(out,inside?92:78,t,.06,.05);if(!inside&&air.wet>.5)hiss(out,t+.015,.13,v*.75,3300,.8)}
  }
  // eye: listener; dir: view direction. On the map the listener hovers above.
- function update({eye,dir,walking,inside,mall=null,free,span,active}){
+ function update({eye,dir,walking,inside,mall=null,free,span,active,rotor=0}){
   if(!ctx)return;const now=performance.now();if(now-last<110)return;const dt=min(.5,(now-last)/1000);last=now;
   if(!on)return;
   if(!active){gainTo(out,0,.3);music.level=0;return}
@@ -114,6 +114,7 @@ export function createSound({motor,trams,boats,shore}){
   const right=[-dir.z,dir.x],norm=hypot(...right)||1,side=(x,z)=>clamp((x*right[0]+z*right[1])/norm/(hypot(x,z)+6),-1,1)*.85;
   const near=(d,r)=>1/(1+(d/r)**2),room=inside?.16:1,night=air.night,people=crowd(),b=beds;
   const set=(k,v,p)=>{gainTo(b[k],v);if(p!==undefined&&b[k].pan)b[k].pan.setTargetAtTime(p,ctx.currentTime,.15)};
+  set('rotor',.17*rotor);set('whirr',.045*rotor);if(rotor)for(const [k,f] of [['rotor',235],['whirr',940]])b[k].filter[0].frequency.setTargetAtTime(f*(.8+.3*rotor),ctx.currentTime,.4);
   if(!walking){
    // Over the roofs: a hum of the city, wind and a distant river.
    const low=clamp(1-(span-120)/1300,.25,1);
@@ -122,11 +123,13 @@ export function createSound({motor,trams,boats,shore}){
    if(!night&&!air.rain&&!air.snow&&span<420&&now>birdAt){birdAt=now+1800+Math.random()*6000;bird()}
    return
   }
-  const [cd,cx,cz]=motor.visible?nearestCar(motor,eye):[1e9,0,0],[td,tx,tz]=trams.group.visible?trams.nearest(eye):[1e9,0,0],[bd,bx,bz,bi]=boats.group.visible?boats.nearest(eye):[1e9,0,0,0];
+  let [cd,cx,cz]=motor.visible?nearestCar(motor,eye):[1e9,0,0],[td,tx,tz]=trams.group.visible?trams.nearest(eye):[1e9,0,0],[bd,bx,bz,bi]=boats.group.visible?boats.nearest(eye):[1e9,0,0,0];
+  // From a roof or a drone everything in the street is further away.
+  const up=max(0,eye.y-4)*(mall?0:1);cd=hypot(cd,up);td=hypot(td,up);bd=hypot(bd,up);
   let sd=1e9,sx=0,sz=0;for(const [x,z] of shore){const d=hypot(x-eye.x,z-eye.z);if(d<sd){sd=d;sx=x-eye.x;sz=z-eye.z}}
-  if(eye.boat)sd=0;
+  if(eye.boat)sd=0;sd=hypot(sd,up);
   const damp=1-.35*air.white;
-  set('city',.1*room*damp*(1-.45*night));set('wind',(.016+.03*air.snow+.014*air.cover)*room);
+  set('city',.1*room*damp*(1-.45*night));set('wind',(.016+.03*air.snow+.014*air.cover+min(.04,up*.0004))*room);
   set('car',.17*near(cd,7)*room*damp*(1+.6*air.wet),side(cx,cz));b.car.filter[0].frequency.setTargetAtTime(420+700*air.wet,ctx.currentTime,.5);set('engine',.5*near(cd,8)*room,side(cx,cz));
   set('tram',.75*near(td,13)*room,side(tx,tz));set('rail',.07*near(td,9)*room,side(tx,tz));
   set('water',.085*near(sd,24)*room,sd<2?0:side(sx,sz));set('boat',(bi===1?.8:.6)*near(bd,bi<2?48:30)*room,side(bx,bz));
@@ -135,15 +138,15 @@ export function createSound({motor,trams,boats,shore}){
   if(td<46&&!tramNear){tramNear=true;bell(side(tx,tz))}else if(td>80)tramNear=false;
   if(bi===0&&bd<170&&now>horn){horn=now+75000;hoot(side(bx,bz))}
   // Café: its own music and guests.
-  let best=1e9,venue=null;for(const c of cafes){const d=inside===c.room?0:hypot(c.at[0]-eye.x,c.at[1]-eye.z);if(d<best){best=d;venue=c}}
+  let best=1e9,venue=null;for(const c of cafes){const d=inside===c.room?0:hypot(c.at[0]-eye.x,c.at[1]-eye.z,up);if(d<best){best=d;venue=c}}
   const here=venue&&inside===venue.room,open=air.hour>7&&air.hour<23.7?1:0;
   if(best<60&&(!music.venue||venue===music.venue||best<hypot(music.venue.at[0]-eye.x,music.venue.at[1]-eye.z)*.75||here)){if(music.venue!==venue){music.venue=venue;music.step=0}}
-  const m=music.venue,mx=m?m.at[0]-eye.x:0,mz=m?m.at[1]-eye.z:0,md=m?hypot(mx,mz):1e9,mine=m&&inside===m.room;
+  const m=music.venue,mx=m?m.at[0]-eye.x:0,mz=m?m.at[1]-eye.z:0,md=m?hypot(mx,mz,up):1e9,mine=m&&inside===m.room;
   music.level=md<60&&open?(mine?.5:inside?0:.42*near(md,7.5)):0;gainTo(music,music.level,.3);music.wall.setTargetAtTime(mine?8500:clamp(3000-md*95,650,3000),ctx.currentTime,.3);music.pan?.setTargetAtTime(mine?0:side(mx,mz),ctx.currentTime,.15);
-  if(mall)set('talk',.2*people,0);else set('talk',mine?.2*open:(.075*people*near(best,14)+.035*people)*(inside?.25:1),mine?0:side(mx,mz)*near(md,30));
+  if(mall)set('talk',.2*people,0);else set('talk',mine?.2*open:(.075*people*near(best,14)+.035*people)*(inside?.25:1)*near(up,25),mine?0:side(mx,mz)*near(md,30));
   if(!inside&&!night&&air.rain<.2&&air.snow<.2&&now>birdAt){birdAt=now+1400+Math.random()*5200;bird()}
   // Footsteps follow the distance covered on foot.
-  if(seen&&!eye.boat){const d=hypot(eye.x-seen[0],eye.z-seen[1]);if(d<3){walked+=d;const stride=d/dt>4?1.25:.78;if(walked>stride&&(eye.y<4||mall)&&mall!=='ride'){walked=0;footstep(inside)}}}
+  if(seen&&!eye.boat){const d=hypot(eye.x-seen[0],eye.z-seen[1]);if(d<3){walked+=d;const stride=d/dt>4?1.25:.78;if(walked>stride&&(eye.y<4||inside)&&mall!=='ride'){walked=0;footstep(inside)}}}
   seen=[eye.x,eye.z]
  }
  function toggle(v=!on){
