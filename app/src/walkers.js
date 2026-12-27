@@ -315,8 +315,8 @@ function pose(data,row,p,time,vel){
  }
 }
 // A motionless figure baked into plain arrays, for staff and guests indoors.
-export function figure(look,{seat=false,turn=0}={}){
- const g=character(look,true),data=new Float32Array(nJoints*12);
+export function figure(look,{seat=false,turn=0,fine=true}={}){
+ const g=character(look,fine),data=new Float32Array(nJoints*12);
  const variant=look[5].includes('f')?1:0;
  pose(data,0,{size:1,seat,still:!seat,variant,phase:0,stride:1,head:turn},turn,0);
  const p=g.attributes.position.array,n=g.attributes.normal.array,j=g.attributes.bodyPart.array;
@@ -402,9 +402,7 @@ function shade(count){
  });
  const mesh=new T.InstancedMesh(g,m,count*2);mesh.frustumCulled=false;mesh.renderOrder=3;mesh.name='Walkers • contact shadows';return mesh
 }
-export function createWalkers(D,few=false){
- const group=new T.Group();group.name='Sava • pedestrians';
- const people=population(D);strangers(few?130:300,people);
+function cast(group,people){
  const data=new Float32Array(nJoints*12*people.length);
  const tx=new T.DataTexture(data,3*nJoints,people.length,T.RGBAFormat,T.FloatType);
  tx.needsUpdate=true;
@@ -422,6 +420,12 @@ export function createWalkers(D,few=false){
   batches.push(pair)
  }
  const shadow=shade(people.length),brollies=umbrellas(people.length);group.add(shadow,brollies);
+ return {data,tx,batches,shadow,brollies}
+}
+export function createWalkers(D,few=false){
+ const group=new T.Group();group.name='Sava • pedestrians';
+ const people=population(D);strangers(few?130:300,people);
+ const {data,tx,batches,shadow,brollies}=cast(group,people);
  members.set(group,{people,data,tx,batches,shadow,brollies});
  updateWalkers(group,0,null,false);return group
 }
@@ -478,4 +482,46 @@ export function updateWalkers(group,timeSeconds,camera,walking){
   if(b.instanceColor)b.instanceColor.needsUpdate=true;
   const a=b.geometry.attributes.personIndex;if(a)a.needsUpdate=true
  }
+}
+// People on given paths, for the inside of the mall. Each path is a list of
+// [x, z] in metres, walked round (loop) or there and back. base is the floor.
+export function createCrowd(paths,count,seed=5150){
+ const rnd=random(seed),people=[];
+ const routes=paths.map(({points:p,loop,base})=>{const s=[0];for(let i=1;i<p.length;i++)s[i]=s[i-1]+hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return {loop,p,s,length:s.at(-1),base}});
+ const step=routes.reduce((n,r)=>n+r.length,0)/count;let left=step*.4;
+ for(const route of routes){
+  while(left<route.length){
+   const dir=rnd()<.5?-1:1,variant=floor(looks.length*rnd()),speed=.8+.45*rnd(),rank=rnd(),two=rnd()<.34;
+   const one=(variant,m,side,pair)=>people.push({route,m,dir,side,pair,seat:null,variant,rank,speed,jitter:0,stride:1.15+.18*rnd(),phase:rnd(),height:.975+.05*rnd(),width:.935+.124*rnd(),head:rnd()*TAU});
+   one(variant,left,dir*.33,0);if(two)one((variant+1+floor(10*rnd()))%looks.length,left-.15,-dir*.34,1);
+   left+=step*(.5+rnd())
+  }
+  left-=route.length
+ }
+ const group=new T.Group();group.name='Galerija • visitors';
+ const parts=cast(group,people);group.remove(parts.brollies);parts.brollies.geometry.dispose();parts.brollies.material.dispose();
+ members.set(group,{people,...parts});return group
+}
+export function updateCrowd(group,time,camera,share,floorY,far=95){
+ const {people,data,tx,batches,shadow}=members.get(group),eye=camera.position;
+ for(const b of group.children)b.count=0;
+ frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ for(let i=0;i<people.length;i++){
+  const p=people[i];if(p.rank>share)continue;
+  const [x,,z,angle]=stroll(p,time),y=p.route.base,d=hypot(x-eye.x,z-eye.z);
+  if(d>far||d<1.25&&Math.abs(y-floorY)<2)continue;
+  ball.center.set(x,y+1,z);if(!frustum.intersectsSphere(ball))continue;
+  const kind=looks[p.variant],size=p.size=p.height*kind[6],w=p.width*kind[7],mesh=batches[p.variant][+(d<17)];
+  pose(data,i,p,time,p.speed);
+  world.makeRotationY(angle).scale(v.set(w,size,size)).setPosition(x,y,z);
+  mesh.geometry.attributes.personIndex.array[mesh.count]=i;mesh.setMatrixAt(mesh.count++,world);
+  if(d<45){world.makeRotationY(angle).scale(v.set(1.03,1,1.27)).setPosition(x,y+.012,z);shadow.setMatrixAt(shadow.count++,world)}
+ }
+ tx.needsUpdate=true;
+ for(const b of group.children){b.visible=!!b.count;if(!b.visible)continue;b.instanceMatrix.needsUpdate=true;const a=b.geometry.attributes.personIndex;if(a)a.needsUpdate=true}
+}
+export function dropCrowd(group){
+ const {tx}=members.get(group);tx.dispose();group.removeFromParent();
+ for(const b of group.children){b.geometry.dispose();b.material.dispose();b.dispose()}
+ members.delete(group)
 }

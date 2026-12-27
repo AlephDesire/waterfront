@@ -289,3 +289,5 @@ body.picked #popular,#header:has(#results:not([hidden])) #popular,body.walking #
 #skySound,#skyMotion,#photoFilm,#photoMotion{accent-color:var(--forest)}
 #walkSound[aria-pressed=true]{background:#d9ece5;color:var(--forest)}
 @media(max-width:374px){#sky .choice button{font-size:11px;padding:9px 1px}}
+#curtain{position:absolute;inset:0;z-index:2;background:#15211f;color:#f3ead8;display:grid;place-items:center;font-size:22px;font-weight:650;letter-spacing:.5px;opacity:0;transition:opacity .24s}#curtain[hidden]{display:none}#curtain.drawn{opacity:1}.inMall #sunSeason{display:none}
+@media(max-width:565px){.isSpot #walkBar{grid-template-columns:minmax(0,1fr) auto}.isSpot #stopper{min-width:0}}

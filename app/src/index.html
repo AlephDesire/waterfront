@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Belgrade Waterfront · 7.2</title>
+<title>Belgrade Waterfront · 7.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='12' fill='%23115653'/%3E%3Cpath d='M12 31V15l7-4v20M22 31V8l8 5v18' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head><body>
@@ -44,6 +44,7 @@
 <div id="credit" class="ui"><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></div>
 <div id="walkUI" hidden>
  <div id="look"></div>
+ <div id="curtain" hidden><span>Galerija</span></div>
  <div id="walkTop">
   <button class="panel" id="walkBack" data-icon="map" aria-label="Вернуться на карту">Карта</button>
   <div class="segments panel" id="tracks"><button id="shore" data-icon="walk">Берег</button><button id="sail"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24" width="19" height="19"><path d="M7 10V6h10v4M12 6V3M3 12l9-3 9 3-3 6H6ZM2 21q2-2 5 0t5 0 5 0 5 0"/></svg>С реки</button><button id="streets">Улицы</button></div>
@@ -156,6 +157,7 @@
  <p>Значок камеры открывает настройки кадра. Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
  <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру или выберите другой ракурс из списка. Стрелки вверх и вниз, клавиши W, A, S, D и кнопки внизу экрана включают свободную ходьбу. Пробел и Page Up открывают следующий ракурс.</p>
  <p>Когда вы смотрите на дверь магазина или кафе, внизу появляется кнопка «Войти». Клавиша E делает то же самое. Внутри можно ходить, выход — та же кнопка. Все такие места собраны в меню «Внутрь». Обстановка и товары условны.</p>
+ <p>В Galerija можно войти. Подойдите к одному из шести входов или нажмите «Войти внутрь» в карточке торгового центра или его магазина. Внутри три этажа, эскалаторы работают по той же кнопке, на них можно и просто зайти. Нажмите на витрину, чтобы открыть карточку. Контуры помещений, этажи и названия взяты с плана ТЦ. Расположение проёмов, мостов, эскалаторов и дверей, отделка, мебель и нумерация входов условны.</p>
  <p>Если источник указывает только здание, витрина заведения стоит на фасаде условно. Магазины с простыми надписями вроде «Пекара» или «Књижара» добавлены для заполнения первых этажей и не обозначают реальных арендаторов. Всё это отключает слой «Условные витрины». Движение транспорта и людей смоделировано.</p>
  <p>«Прогулка» открывает два маршрута. Потяните за вид, чтобы осмотреться. Удерживайте стрелки или W и S для движения вдоль маршрута. Клавиши A и D позволяют сместиться в сторону. Кнопка ▶ и пробел запускают и останавливают движение. Внизу можно выбрать точку обзора и скорость. Esc возвращает на карту.</p>
  <p>Маршруты служат для обзора модели. Дальний фон, освещение, интерьеры, мебель и транспорт условны. Данные не предназначены для навигации.</p>
@@ -170,7 +172,7 @@
  <button class="secondary" style="margin-top:7px" id="exportFirst">Скачать первую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportSecond">Скачать вторую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportQuay">Скачать набережную GLB</button>
- <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.2 · Three.js r170.</p>
+ <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.3 · Three.js r170.</p>
 </div></div>
 <input hidden id="file" type="file" accept=".glb">
 <div id="loading"><strong>Belgrade Waterfront</strong><small>© OpenStreetMap contributors · ODbL</small><span>Загружаю карту…</span></div>

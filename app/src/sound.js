@@ -105,11 +105,12 @@ export function createSound({motor,trams,boats,shore}){
   else{hiss(out,t,.055,v*(inside?.7:1),inside?520:760,1.1);tone(out,inside?92:78,t,.06,.05);if(!inside&&air.wet>.5)hiss(out,t+.015,.13,v*.75,3300,.8)}
  }
  // eye: listener; dir: view direction. On the map the listener hovers above.
- function update({eye,dir,walking,inside,free,span,active}){
+ function update({eye,dir,walking,inside,mall=null,free,span,active}){
   if(!ctx)return;const now=performance.now();if(now-last<110)return;const dt=min(.5,(now-last)/1000);last=now;
   if(!on)return;
   if(!active){gainTo(out,0,.3);music.level=0;return}
   gainTo(out,.95,.3);
+  if(mall)inside=inside||mall;
   const right=[-dir.z,dir.x],norm=hypot(...right)||1,side=(x,z)=>clamp((x*right[0]+z*right[1])/norm/(hypot(x,z)+6),-1,1)*.85;
   const near=(d,r)=>1/(1+(d/r)**2),room=inside?.16:1,night=air.night,people=crowd(),b=beds;
   const set=(k,v,p)=>{gainTo(b[k],v);if(p!==undefined&&b[k].pan)b[k].pan.setTargetAtTime(p,ctx.currentTime,.15)};
@@ -139,10 +140,10 @@ export function createSound({motor,trams,boats,shore}){
   if(best<60&&(!music.venue||venue===music.venue||best<hypot(music.venue.at[0]-eye.x,music.venue.at[1]-eye.z)*.75||here)){if(music.venue!==venue){music.venue=venue;music.step=0}}
   const m=music.venue,mx=m?m.at[0]-eye.x:0,mz=m?m.at[1]-eye.z:0,md=m?hypot(mx,mz):1e9,mine=m&&inside===m.room;
   music.level=md<60&&open?(mine?.5:inside?0:.42*near(md,7.5)):0;gainTo(music,music.level,.3);music.wall.setTargetAtTime(mine?8500:clamp(3000-md*95,650,3000),ctx.currentTime,.3);music.pan?.setTargetAtTime(mine?0:side(mx,mz),ctx.currentTime,.15);
-  set('talk',mine?.2*open:(.075*people*near(best,14)+.035*people)*(inside?.25:1),mine?0:side(mx,mz)*near(md,30));
+  if(mall)set('talk',.2*people,0);else set('talk',mine?.2*open:(.075*people*near(best,14)+.035*people)*(inside?.25:1),mine?0:side(mx,mz)*near(md,30));
   if(!inside&&!night&&air.rain<.2&&air.snow<.2&&now>birdAt){birdAt=now+1400+Math.random()*5200;bird()}
   // Footsteps follow the distance covered on foot.
-  if(seen&&!eye.boat){const d=hypot(eye.x-seen[0],eye.z-seen[1]);if(d<3){walked+=d;const stride=d/dt>4?1.25:.78;if(walked>stride&&eye.y<4){walked=0;footstep(inside)}}}
+  if(seen&&!eye.boat){const d=hypot(eye.x-seen[0],eye.z-seen[1]);if(d<3){walked+=d;const stride=d/dt>4?1.25:.78;if(walked>stride&&(eye.y<4||mall)&&mall!=='ride'){walked=0;footstep(inside)}}}
   seen=[eye.x,eye.z]
  }
  function toggle(v=!on){

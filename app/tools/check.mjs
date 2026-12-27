@@ -20,7 +20,7 @@ for(const {properties:p} of geo){
  assert.deepEqual([p.east_m,p.south_m],b.xy);
 }
 // Verify both sets of portable exports without overwriting users' edits.
-for(const name of ['catalog','places','infill']){
+for(const name of ['catalog','places','infill','mall']){
  execFileSync(process.execPath,[fileURLToPath(new URL('./'+name+'.mjs',import.meta.url)),'--check'],{stdio:'inherit'})
 }
 // Geographic data and the two independent camera-track formats.

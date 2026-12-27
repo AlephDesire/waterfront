@@ -150,7 +150,8 @@ export function createLens(renderer){
  const quad=new T.Mesh(geom,finish);quad.frustumCulled=false;
  const size=new T.Vector2();
  let samples=-1;
- function draw(scene,camera,flags,small,dry=false){
+ // dry: no puddles. A number instead gives the polish of an indoor floor at that height.
+ function draw(scene,camera,flags,small,dry=false,ground=0){
   if(!flags.film){renderer.render(scene,camera);return}
   const {x:w,y:h}=renderer.getDrawingBufferSize(size);
   const aa=Math.min(renderer.capabilities.maxSamples,small?2:4);
@@ -162,7 +163,7 @@ export function createLens(renderer){
   a.pixel.value.set(1/w,1/h);a.night.value=b.night.value=air.night;
   a.golden.value=air.gold;a.parallel.value=Number(!!camera.isOrthographicCamera);
   a.aoLevel.value=flags.shadows?1:0;
-  a.wet.value=dry||camera.isOrthographicCamera?0:air.wet;a.eyeY.value=camera.matrixWorld.elements[13];
+  a.wet.value=typeof dry==='number'?dry:dry||camera.isOrthographicCamera?0:air.wet;a.eyeY.value=camera.matrixWorld.elements[13]-ground;
   a.upward.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
   a.rangeZ.value.set(camera.near,camera.far);
   const p=camera.projectionMatrix.elements;

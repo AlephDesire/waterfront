@@ -21,6 +21,8 @@ import {applySurfaces,setSurfaceLight,readySurfaces} from './envelope.js';
 import {createWalk} from './walk.js';
 import {createStores} from './stores.js';
 import {rooms,byPlace,toWorld} from './rooms.js';
+import {createHall} from './inside.js';
+import {byPlace as inMall,MALL} from './hall.js';
 import {createSkies} from './horizon.js';
 import {showroom} from './showroom.js';
 import {first,second,localModels,facades as frontIDs} from './lines.js';
@@ -64,7 +66,7 @@ const all=[...D.buildings,...future],records=new Map(all.map(b=>[b.id,b])),ctx=p
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rad=Math.PI/180;
 const tower='w670824807',mall='w542341429',station='w23653372';
-let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,skies,cycle,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
+let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
 const scenes=gallery({before:()=>{closeMenus();photo?.hide();skyPanel?.hide();$('help').hidden=true}});
 const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
 for(const k of Object.keys(flags))if(typeof customState.layers?.[k]==='boolean')flags[k]=customState.layers[k];
@@ -102,7 +104,8 @@ async function build(){
  cycle=createLightCycle({scene,renderer,hemi,sun,studio,district,D});
  applySurfaces(district,scene);
  stores=createStores({scene,district,D,flags,renderer});
- walk=createWalk({stores,scene,renderer,relight:()=>relight(),sun,flags,icon,invalidate,drawView,
+ hall=createHall({renderer,flags,small:()=>small,atmosphere:skies.context.getObjectByName('Atmosphere'),blocked:()=>district.models.get(MALL)?.override});
+ walk=createWalk({stores,mall:hall,scene,renderer,relight:()=>relight(),sun,flags,icon,invalidate,drawView,
    enter:()=>{if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
    leave:()=>{updateLayers();resize()}
  });
@@ -138,6 +141,9 @@ function updateCamera(){
  camera.position.set(x+2400*Math.sin(angle)*Math.cos(pitch),lift+2400*Math.sin(pitch),z+2400*Math.cos(angle)*Math.cos(pitch));
  camera.lookAt(x,lift,z);camera.updateMatrixWorld()
 }
+function noise(cam,walking){
+ if(sound.on){const p=cam.position,e=cam.matrixWorld.elements;sound.update({eye:{x:p.x,y:p.y,z:p.z,boat:walking&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?walk.within:null,mall:walking&&walk.hall?hall.riding?'ride':'walk':null,span:cam.top-cam.bottom,active:true})}
+}
 function drawView(cam,walking,moving){
  const now=performance.now()*.001;
  const dt=previousT&&!document.hidden?clamp(now-previousT,0,.18):0;
@@ -146,11 +152,12 @@ function drawView(cam,walking,moving){
  if(drift(dt,!flags.motion))relight(true,true);
  if(skyPanel.running&&dt){air.hour+=dt*.34;if(air.hour>=24)air.hour=5;relight(true)}
  wx.z=lifeT%600;skies.tick(lifeT);
+ if(walking&&walk.hall){noise(cam,true);hall.draw(lens,cam,lifeT);return}
  updateTrees(district.trees,cam,walking);
  updateMotor(motor,lifeT,air.headlights,cam);
  updateWalkers(walkers,lifeT,cam,walking);trams.update(lifeT,cam,walking);boats.update(lifeT);
  fallout.update(cam,walking,lifeT,walk?.within,renderer.domElement.height);
- if(sound.on){const p=cam.position,e=cam.matrixWorld.elements;sound.update({eye:{x:p.x,y:p.y,z:p.z,boat:walking&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?walk.within:null,span:cam.top-cam.bottom,active:true})}
+ noise(cam,walking);
  // Still assets stay available to the glTF exporter in their standard poses.
  const cars=district.traffic.visible,falling=fallout.group.visible;
  try{
@@ -392,6 +399,7 @@ function drawCard(b){
  panel.innerHTML='<div class="row kicker">'+label+'<button class="icon" aria-label="Закрыть" id="closeCard">'+icon('close')+'</button></div><h2>'+esc(b.name)+'</h2>'+
  (b.address&&b.address!==b.name?'<div class="sub">'+esc(b.address)+'</div>':'')+
  (place?'<button id="placeCard"><span>'+esc(place.name)+'<small>'+esc(place.detail||place.category)+(place.floor!=null?' · Этаж '+esc(place.floor):'')+'</small></span>'+icon('next')+'</button>':'')+
+ (id===MALL&&walk&&!override?'<button id="goInside" class="secondary">'+icon('door')+'Войти внутрь</button>':'')+
  (directory.byBid.has(id)?'<button id="inHouse" class="secondary">'+icon('store')+'Места в здании · '+directory.byBid.get(id).length+'</button>':'')+
  '<div class="stats"><div><strong>'+(estimate?'≈ ':'')+number(b.height)+' м</strong><span>Высота</span></div><div><strong>'+(!b.mapped&&!planned?'≈ ':'')+b.levels+'</strong><span>'+levelText+'</span></div></div>'+
  '<p>'+esc(desc)+'</p><div class="fine">'+info+(b.status?' В OSM отмечены строительные работы.':'')+'</div>'+
@@ -399,6 +407,7 @@ function drawCard(b){
  '<div class="actions"><button id="focus" class="primary">'+icon('target')+'К зданию</button><button id="oneGLB" class="icon" title="Скачать модель GLB" aria-label="Скачать модель GLB">'+icon('download')+'</button></div>'+
  (district&&frontIDs.includes(id)?'<button id="inspect" class="secondary">'+icon('house')+'Смотреть фасады</button>':'')+
  (district?'<div class="replace"><button id="replace">'+icon('upload')+'Заменить моделью GLB</button>'+(override?'<div class="adjust">'+[['yaw','Угол, °'],['scale','Масштаб'],['dx','Восток, м'],['dz','Юг, м'],['dy','Вверх, м']].map(([k,l])=>'<label>'+l+'<input type="number" step="'+(k==='scale'?.01:1)+'" value="'+meta[k]+'" id="param-'+k+'"></label>').join('')+'<button id="keep" class="secondary">Сохранить карту HTML</button><button id="restore">Вернуть исходную модель</button></div>':'')+'</div>':'');
+ if($('goInside'))$('goInside').onclick=()=>walk.enterMall();
  if($('inHouse'))$('inHouse').onclick=()=>directory.show({bid:id});
  if($('placeCard'))$('placeCard').onclick=()=>directory.show({id:place.id});
  panel.hidden=false;panel.scrollTop=0;$('closeCard').onclick=deselect;$('focus').onclick=()=>focus(b);
@@ -558,8 +567,11 @@ window.addEventListener('resize',()=>{
 const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false)},
  onMap:p=>{if(walk?.active)walk.close();if(studio?.active)studio.close();select(p.bid,true,p)},
  canWalk:p=>!!walk&&!district?.models.get(p.bid)?.override,
- canEnter:p=>!!walk&&byPlace.has(p.id)&&!district?.models.get(p.bid)?.override,
+ canEnter:p=>!!walk&&(byPlace.has(p.id)||inMall.has(p.id))&&!district?.models.get(p.bid)?.override,
  onEnter:(p,inside=true)=>{
+  if(walk&&inMall.has(p.id)){
+   if(studio?.active)studio.close();walk.enterPlace(p.id);toast('Помещение и этаж по плану Galerija. Обстановка условная.',4200);return
+  }
   const r=byPlace.get(p.id);if(!walk||!r)return;
   flags.shops=true;if(r.guess)flags.infill=true;if(records.get(p.bid)?.role==='context')flags.context=true;
   if(studio?.active)studio.close();updateLayers();walk.enterRoom(r,inside);
@@ -605,6 +617,7 @@ $('look').addEventListener('pointerup',e=>{
  const {origin:o,direction:d}=ray.ray;
  let nearest=null,best=44,unit=null;
  if(walk.within)return;
+ if(walk.hall){const u=hall.hit(o,d);if(u?.place)directory.show({id:u.place.id});return}
  for(const r of rooms){
   if(!r.guess||!stores.available(r))continue;
   const nx=-r.s,nz=r.c,det=nx*d.x+nz*d.z;if(det>=-.05)continue;
@@ -639,6 +652,6 @@ async function init(){
  small=mobile();await build();await restoreModels();makeLayers();resize(true);makeLabels();activeTour('home');render();$('loading').hidden=true;
  if(!renderer){document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
  if(!renderer)toast('WebGL 2 недоступен. Открыт интерактивный план.',6000);
- window.BW={stores,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL()
+ window.BW={stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL()
 }
 init().catch(e=>{console.error(e);$('loading').lastElementChild.textContent='Ошибка запуска. '+e.message})

@@ -1,6 +1,7 @@
 import places from '../data/places.json';
 import {nearby,isBar} from './points.js';
 import {byPlace} from './rooms.js';
+import {byPlace as inMall} from './hall.js';
 import {showMall,mallUnits} from './mall.js';
 const $=id=>document.getElementById(id);
 const mall='w542341429', M=x=>x.bid===mall;
@@ -49,7 +50,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}
  $('plCountAll').textContent='Всего '+places.length;
  function filter(){
   const q=term.value,a=area.value,k=kind.value,r=match.value;
-  filtered=search(q,origin?.items).filter(p=>(!a||(a==='city'?!M(p):a===p.bid))&&(!k||k===p.category)&&(!r||(r==='outdoor'?!!p.terrace:r==='modeled'?p.terrace?.view!=null:r==='new'?p.added===7:r==='bars'?isBar(p):r==='maxi'?/^maxi/i.test(p.name):r==='inside'?byPlace.has(p.id):r==='face'?!!p.sign:r==='photo'?p.accuracy==='photo':r==='scheme'?M(p)&&mallUnits(p).length:true)));
+  filtered=search(q,origin?.items).filter(p=>(!a||(a==='city'?!M(p):a===p.bid))&&(!k||k===p.category)&&(!r||(r==='outdoor'?!!p.terrace:r==='modeled'?p.terrace?.view!=null:r==='new'?p.added===7:r==='bars'?isBar(p):r==='maxi'?/^maxi/i.test(p.name):r==='inside'?byPlace.has(p.id)||!!inMall.get(p.id)?.room:r==='face'?!!p.sign:r==='photo'?p.accuracy==='photo':r==='scheme'?M(p)&&mallUnits(p).length:true)));
   $('plCount').textContent=origin?'В радиусе '+origin.radius+' м · '+filtered.length:filtered.length+' из '+places.length;
   $('plTitle').textContent=origin?'Рядом':'Каталог';
   $('plCountAll').textContent=origin?'Без магазинов внутри ТЦ':'Всего '+places.length;
@@ -89,7 +90,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}
    (info?'<p class="plExtra">'+esc(info)+'</p>':'')+
    '<div class="plActions"><button class="primary" id="plGo">'+icon('map')+'На карте</button>'+
    (Number.isInteger(p.view)&&canWalk(p)?'<button class="secondary" id="plSign">'+icon('store')+(p.accuracy==='photo'?'К вывеске':p.accuracy==='location'?'Вид с улицы':'Фасад по плану')+'</button>':'')+
-   (canEnter(p)?'<button class="secondary" id="plInside">'+icon('door')+'Войти внутрь</button>':'')+
+   (canEnter(p)?'<button class="secondary" id="plInside">'+icon('door')+(inMall.has(p.id)&&!inMall.get(p.id).room?'Показать в ТЦ':'Войти внутрь')+'</button>':'')+
    (p.terrace?.view!=null&&canWalk(p)?'<button class="secondary" id="plSummer">☀ На террасу</button>':'')+'</div>'+
    (p.terrace?'<section class="plSummer"><b>Летняя терраса</b><p>'+esc(p.terrace.detail)+'</p><div>'+external(p.terrace.photo||p.terrace.source,p.terrace.photo?'Фотография':'Источник')+(p.terrace.photo&&p.terrace.source!==p.terrace.photo?external(p.terrace.source,'Источник'):'')+'</div><small>'+(p.terrace.view!=null?'Расстановка приблизительная.':'На фасаде пока не показана.')+' Наличие посадки зависит от сезона.</small></section>':'')+
    '<div class="plLinks">'+links.join('')+'</div><div class="plIndoor"></div>'+

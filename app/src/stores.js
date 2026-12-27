@@ -86,10 +86,49 @@ class Cutter{
  }
 }
 
+// Furniture, glazing and sliding doors of one room. Used on the street and in the mall.
+export function dressRoom(r,plan,{basic,glass,metal},base=0){
+ const group=new T.Group();group.name='Room • '+r.title;group.position.set(r.x,base,r.z);group.rotation.y=-Math.atan2(r.s,r.c);
+ // The furniture frame has z = 0 on the glass.
+ const geo=bake(plan,r),half=.8,top=2.3;
+ const inner=new T.Group();inner.position.z=r.depth;group.add(inner);
+ const m=new T.Mesh(geo,basic);inner.add(m);
+ for(const [x,z,rot,kind] of plan.cars){const car=createCar(kind,kind?0xb9c4c9:0x7d1f1c);car.position.set(x,FLOOR+.05,z);car.rotation.y=rot+Math.PI/2;car.traverse(o=>{o.castShadow=false});inner.add(car)}
+ const pane=new Batch(),frame=new Batch(),y=FLOOR,h=r.lintel-y,dark=0x2c2f2c;
+ for(const [a,b] of [[0,r.mid-half],[r.mid+half,r.w]])pane.quad([a,y,0],[b,y,0],[b,y+h,0],[a,y+h,0],0xffffff);
+ if(r.lintel>top)pane.quad([r.mid-half,top,0],[r.mid+half,top,0],[r.mid+half,r.lintel,0],[r.mid-half,r.lintel,0],0xffffff);
+ for(const s of [-1,1])frame.box(r.mid+s*half,y,.13,.07,top-y,.3,dark);
+ frame.box(r.mid,top,.13,half*2+.07,.08,.3,dark);
+ frame.box(r.mid,FLOOR-.01,.3,1.5,.014,.62,0x3a3a38);
+ const still=new T.Mesh(pane.mesh(glass).geometry,glass);still.renderOrder=4;
+ const jamb=frame.mesh(metal);jamb.castShadow=false;inner.add(jamb,still);
+ const leaves=[-1,1].map(s=>{
+  const g=new T.Group(),f=new Batch(),w=.76;
+  for(const e of [-1,1])f.box(e*(w/2-.025),y,0,.05,top-y-.02,.045,dark);
+  for(const v of [y,top-.08])f.box(0,v,0,w,.06,.045,dark);
+  f.box(-s*(w/2-.09),y+.75,.045,.03,.62,.03,0xc59b63);
+  const a=f.mesh(metal);a.castShadow=false;const q=new T.Mesh(new T.PlaneGeometry(w-.06,top-y-.1),glass);q.position.y=(top+y)/2;q.renderOrder=5;
+  g.add(a,q);g.position.set(r.mid+s*w/2,0,.17);inner.add(g);return g
+ });
+ return {group,leaves}
+}
+export function openLeaves(item,dt,near){
+ const goal=near?1:0;if(item.open===goal)return false;
+ item.open=clamp(item.open+Math.sign(goal-item.open)*dt*2.3,0,1);const e=item.open*item.open*(3-2*item.open);
+ item.leaves.forEach((g,k)=>{g.position.x=item.r.mid+(k?1:-1)*(.38+.76*e)});return true
+}
+export function emptyRoom(i){i.group.removeFromParent();i.group.children[0].children.forEach(o=>{if(o.isMesh)o.geometry.dispose();else if(i.leaves.includes(o))o.children.forEach(k=>k.geometry.dispose())})}
+export function roomMaterials(){
+ const basic=new T.MeshBasicMaterial({map:fitoutAtlas(),vertexColors:true,side:T.DoubleSide});basic.name='Room • baked light';
+ const glass=new T.MeshStandardMaterial({color:0xc4d6d8,transparent:true,opacity:.13,roughness:.06,metalness:.2,side:T.DoubleSide,depthWrite:false});glass.name='Room • glazing';
+ const metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35,side:T.DoubleSide});
+ glass.defines.NO_WEATHER=metal.defines.NO_WEATHER='';return {basic,glass,metal}
+}
+
 export function createStores({scene,district,D,flags,renderer}){
  const root=new T.Group();root.name='Walk-in rooms';scene.add(root);
  const awake=new Map(),cutters=new Map();
- let basic,glass,metal,ghostMat;
+ let mats,ghostMat;
  const solid=D.buildings.filter(b=>b.kind!=='bridge').map(b=>{
   const f=b.parts.length?b.parts.map(p=>p[0]):[b.foot],r=f.flatMap(q=>q[0]);
   return {b,f,x:min(...r.map(p=>p[0])),X:max(...r.map(p=>p[0])),z:min(...r.map(p=>p[1])),Z:max(...r.map(p=>p[1]))}
@@ -99,11 +138,7 @@ export function createStores({scene,district,D,flags,renderer}){
   return flags.shops&&!m?.override&&(!r.guess||flags.infill)&&(m?.b.role!=='context'||flags.context)
  };
  function materials(){
-  if(basic)return;
-  basic=new T.MeshBasicMaterial({map:fitoutAtlas(),vertexColors:true,side:T.DoubleSide});basic.name='Room • baked light';
-  glass=new T.MeshStandardMaterial({color:0xc4d6d8,transparent:true,opacity:.13,roughness:.06,metalness:.2,side:T.DoubleSide,depthWrite:false});glass.name='Room • glazing';
-  metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35,side:T.DoubleSide});
-  glass.defines.NO_WEATHER=metal.defines.NO_WEATHER=''
+  if(!mats)mats=roomMaterials()
  }
  function meshesOf(r){
   const list=[];
@@ -116,29 +151,7 @@ export function createStores({scene,district,D,flags,renderer}){
  const reach=new WeakMap(),sphere=new T.Sphere(),middle=new T.Vector3();
  function wake(r,fade){
   materials();
-  const plan=furnish(r),geo=bake(plan,r);
-  const group=new T.Group();group.name='Room • '+r.title;group.position.set(r.x,0,r.z);group.rotation.y=-Math.atan2(r.s,r.c);
-  // The furniture frame has z = 0 on the glass.
-  const inner=new T.Group();inner.position.z=r.depth;group.add(inner);
-  const m=new T.Mesh(geo,basic);inner.add(m);
-  for(const [x,z,rot,kind] of plan.cars){const car=createCar(kind,kind?0xb9c4c9:0x7d1f1c);car.position.set(x,FLOOR+.05,z);car.rotation.y=rot+Math.PI/2;car.traverse(o=>{o.castShadow=false});inner.add(car)}
-  const pane=new Batch(),frame=new Batch(),y=FLOOR,h=r.lintel-y,half=.8,top=2.3;
-  for(const [a,b] of [[0,r.mid-half],[r.mid+half,r.w]])pane.quad([a,y,0],[b,y,0],[b,y+h,0],[a,y+h,0],0xffffff);
-  if(r.lintel>top)pane.quad([r.mid-half,top,0],[r.mid+half,top,0],[r.mid+half,r.lintel,0],[r.mid-half,r.lintel,0],0xffffff);
-  const dark=0x2c2f2c;
-  for(const s of [-1,1])frame.box(r.mid+s*half,y,.13,.07,top-y,.3,dark);
-  frame.box(r.mid,top,.13,half*2+.07,.08,.3,dark);
-  frame.box(r.mid,FLOOR-.01,.3,1.5,.014,.62,0x3a3a38);
-  const still=new T.Mesh(pane.mesh(glass).geometry,glass);still.renderOrder=4;
-  const jamb=frame.mesh(metal);jamb.castShadow=false;inner.add(jamb,still);
-  const leaves=[-1,1].map(s=>{
-   const g=new T.Group(),f=new Batch(),w=.76;
-   for(const e of [-1,1])f.box(e*(w/2-.025),y,0,.05,top-y-.02,.045,dark);
-   for(const v of [y,top-.08])f.box(0,v,0,w,.06,.045,dark);
-   f.box(-s*(w/2-.09),y+.75,.045,.03,.62,.03,0xc59b63);
-   const a=f.mesh(metal);a.castShadow=false;const q=new T.Mesh(new T.PlaneGeometry(w-.06,top-y-.1),glass);q.position.y=(top+y)/2;q.renderOrder=5;
-   g.add(a,q);g.position.set(r.mid+s*w/2,0,.17);inner.add(g);return g
-  });
+  const plan=furnish(r),{group,leaves}=dressRoom(r,plan,mats),half=.8,top=2.3;
   root.add(group);group.updateMatrixWorld(true);
   const item={r,plan,group,leaves,open:0,ghost:null,age:0,cuts:[]};
   const [cx,cz]=toWorld(r,r.mid,(r.depth-r.D)/2);middle.set(cx,1.5,cz);const R=hypot(r.w,r.D+r.depth+2.5)/2+2;
@@ -167,7 +180,7 @@ export function createStores({scene,district,D,flags,renderer}){
  function sleep(r){
   const i=awake.get(r);if(!i)return;
   for(const c of i.cuts)c.remove(r);dropGhost(i);
-  i.group.removeFromParent();i.group.children[0].children.forEach(o=>{if(o.isMesh)o.geometry.dispose();else if(i.leaves.includes(o))o.children.forEach(k=>k.geometry.dispose())});
+  emptyRoom(i);
   awake.delete(r)
  }
  function clear(){for(const r of [...awake.keys()])sleep(r)}
@@ -193,11 +206,10 @@ export function createStores({scene,district,D,flags,renderer}){
   if(next){wake(next[1],next[0]>1.5);busy=true}
   for(const i of awake.values()){
    const [u,v]=toLocal(i.r,p.x,p.z),near=hypot(u-i.r.mid,v-i.r.depth)<4.2;
-   const goal=near?1:0;
-   if(i.open!==goal){i.open=clamp(i.open+Math.sign(goal-i.open)*dt*2.3,0,1);const e=i.open*i.open*(3-2*i.open);i.leaves.forEach((g,k)=>{g.position.x=i.r.mid+(k?1:-1)*(.38+.76*e)});busy=true}
+   if(openLeaves(i,dt,near))busy=true;
    if(i.ghost){i.age+=max(dt,.012);i.ghost.material.opacity=max(0,1-i.age/.45);if(i.age>=.45)dropGhost(i);busy=true}
   }
-  if(basic)basic.color.setScalar(flags.dusk?.92:flags.amber?1:1.08);
+  if(mats)mats.basic.color.setScalar(flags.dusk?.92:flags.amber?1:1.08);
   return busy
  }
  function roomAt(x,z){

@@ -3,6 +3,7 @@ import views from '../data/views.json';
 import shore from '../data/walk.json';
 import cruise from '../data/cruise.json';
 import {toWorld} from './rooms.js';
+import {gates,stops as inside,byPlace as inMall,pointOn,world as fromPlan,LANE} from './hall.js';
 const $=id=>document.getElementById(id);
 const rad=Math.PI/180,clamp=T.MathUtils.clamp;
 function track({points,stops}){
@@ -22,11 +23,13 @@ function track({points,stops}){
  return {stops,length,at,dir}
 }
 const routes=[track(shore),track(cruise)];
-export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,invalidate,enter,leave,stores,changed=()=>{}}){
+export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,invalidate,enter,leave,stores,mall,changed=()=>{}}){
  const camera=new T.PerspectiveCamera(63,1,.14,3100),look=$('look'),travel=$('travel'),options=$('walkStop');
  const keys=new Set(),target=sun.target.position,shadow=sun.shadow;
  let spot=-1,zoom=1,active=false,boat=false,path=routes[0],meters=0,offset=0,yaw=0,pitch=0,playing=false,rate=1,now=0,down=null,drag=null,anchor=null,timer,hint,manual=false,preset=-1;
  // Free walking starts from any street viewpoint. glide is a list of points to pass on the way through a door.
+ // hall: the visitor is in the mall, and mall takes over the ground rules.
+ let hall=false,after=null,fading=0,veiled=false;const ground=()=>hall?mall:stores;
  let free=null,glide=null,aimAt=null,offer=null,within=null,lens=65;
  const stopped=matchMedia('(prefers-reduced-motion: reduce)');
  const hideHint=()=>$('walkHint').style.opacity='0';
@@ -46,7 +49,10 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
  }
  function labels(){
   window.BW?.directory?.streetInfo(free?-1:spot,within);
-  const i=nearest();if(options.selectedIndex!==i)options.selectedIndex=i;
+  const i=hall?Math.max(0,preset):nearest();if(options.selectedIndex!==i)options.selectedIndex=i;
+  if(hall){
+   $('distance').textContent='GALERIJA · ЭТАЖ '+mall.level;$('stopName').textContent=within?within.title:preset>=0?inside[preset][0].split(', этаж')[0]:'Выбрать место';return
+  }
   if(free){
    const r=within;
    $('distance').textContent=r?'ВНУТРИ':'СВОБОДНАЯ ПРОГУЛКА';$('stopName').textContent=r?r.title:'Выбрать ракурс';return
@@ -59,7 +65,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   $('stopName').textContent=path.stops[i][0];travel.value=meters;travel.setAttribute('aria-valuetext',Math.round(meters)+' м')
  }
  function lookAt(angle,tilt){
-  preset=-1;yaw=angle*rad;pitch=clamp(tilt*rad,-1.34,1.51);manual=true;invalidate()
+  if(!hall)preset=-1;yaw=angle*rad;pitch=clamp(tilt*rad,-1.34,1.51);manual=true;invalidate()
  }
  function aim(){if(spot>=0){stop(spot);return}preset=-1;manual=false;yaw=boat?86*rad:path.dir(meters,33)+.205;pitch=(boat?8:11)*rad;invalidate()}
  function seek(m){
@@ -68,6 +74,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   labels();invalidate()
  }
  function stop(i){
+  if(hall){const n=inside.length,k=(i+n)%n,[,l,s,d,S,D]=inside[k];arrive(l,...fromPlan(s,d),...fromPlan(S,D));preset=k;labels();return}
   free=glide=null;within=null;
   if(spot>=0){
    play(false);spot=(i+views.length)%views.length;
@@ -77,6 +84,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   seek(entry[1]);lookAt(entry[2],entry[3]);preset=s.indexOf(entry);labels()
  }
  function choose(water,i=4,keep=false){
+  if(hall)quit();
   spot=water==='street'?0:-1;boat=water===true;path=routes[Number(boat)];travel.max=path.length;
   $('walkUI').classList.toggle('isSpot',spot>=0);zoom=1;
   $('walkHint').textContent=spot>=0?'Потяните за вид для поворота. '+(matchMedia('(pointer:coarse)').matches?'Стрелки вверх и вниз для ходьбы.':'Стрелки или W A S D для ходьбы.')+'':'Потяните за вид, чтобы осмотреться. Удерживайте стрелку для движения.';
@@ -108,7 +116,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
  }
  function close(){
   if(!active)return;
-  active=false;free=glide=null;within=offer=null;stores.clear();play(false);release();clearTimeout(timer);clearTimeout(hint);
+  active=false;if(hall)quit();mall.leave();free=glide=null;within=offer=null;stores.clear();play(false);release();clearTimeout(timer);clearTimeout(hint);
   $('walkUI').hidden=true;document.body.classList.remove('walking');
   lightBounds(0,-75,-10);leave()
  }
@@ -120,12 +128,62 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   free={x,z,y:p.y};if(p.y>4){free.y=1.6;pitch=0}
   zoom=1;lens=camera.fov;labels()
  }
- function visitRoom(r,inside=true){
+ // ---- Inside Galerija ----
+ function quit(){hall=false;mall.pause();within=offer=null;glide=after=null;aimAt=null;free=null;anchor=null;preset=-1;$('walkUI').classList.remove('inMall')}
+ // Stand at (x, z) on a storey and look towards (X, Z).
+ function arrive(level,x,z,X,Z){
+  mall.level=level;glide=after=null;aimAt=null;within=null;[x,z]=mall.nearestFree(x,z);
+  free={x,z,y:mall.height()+1.6};yaw=Math.atan2(X-x,Z-z);pitch=.02;manual=true;zoom=1;lens=65;preset=-1;labels();invalidate()
+ }
+ // The interior is built behind a short curtain.
+ function curtain(work){
+  const c=$('curtain');clearTimeout(fading);c.hidden=false;c.offsetWidth;c.classList.add('drawn');keys.clear();
+  fading=setTimeout(()=>{veiled=false;if(active)work();invalidate();requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('drawn');fading=setTimeout(()=>{c.hidden=true},420)}))},260)
+ }
+ function enterMall(place){
+  // Straight from the map: the street need not be drawn first.
+  if(!active){veiled=true;open(0,'street')}play(false);hideHint();
+  curtain(()=>{
+   if(!hall){
+    if(spot<0)choose('street',0,true);
+    stores.clear();hall=true;within=offer=null;$('walkUI').classList.add('inMall');
+    options.replaceChildren(...inside.map(([name],j)=>new Option(name,String(j))));mall.enter(0)
+   }
+   const g=place?.gate?place:null,u=place?.unit;
+   if(u){
+    // In front of the shop, then through its door.
+    const at=(t,v)=>fromPlan(place.a[0]+place.u[0]*t+place.n[0]*v,place.a[1]+place.u[1]*t+place.n[1]*v);
+    if(place.kiosk){mall.level=place.level;const [X,Z]=fromPlan(u.s,u.d);arrive(place.level,...mall.nearestFree(X,Z),X,Z)}
+    else{const r=place.room,m=r?r.from+r.mid:place.l/2;arrive(place.level,...at(m,4.6),...at(m,0));if(r)visitRoom(r,true,true)}
+   }else if(g){const [x,z]=g.at,[a,b]=g.out;arrive(0,x-a*5,z-b*5,x-a*30,z-b*30)}
+   else stop(0);
+   labels();changed()
+  })
+ }
+ function leaveMall(g){
+  curtain(()=>{
+   if(!hall)return;const [x,z]=g.at,[a,b]=g.out;quit();if(spot<0)spot=0;
+   options.replaceChildren(...views.map(([name],j)=>new Option(name,String(j))));
+   const [X,Z]=stores.nearestFree(x+a*9,z+b*9);free={x:X,z:Z,y:1.6};yaw=Math.atan2(a,b);pitch=.04;manual=true;lens=65;labels();changed()
+  })
+ }
+ function portal(dir){
+  const p=camera.position;if(p.y>7||mall.closed())return null;
+  let best=null,far=21;const L=Math.hypot(dir.x,dir.z)||1;
+  for(const g of gates){const dx=g.at[0]-p.x,dz=g.at[1]-p.z,d=Math.hypot(dx,dz);if(d<far&&(dx*dir.x+dz*dir.z)/(d*L)>.72&&dx*g.out[0]+dz*g.out[1]<3){far=d;best=g}}
+  return best
+ }
+ function ride({lift,up}){
+  roam();const lane=up?LANE:-LANE,l=lift.l;
+  glide=[fromPlan(...pointOn(lift,up?-1.5:l+1.5,lane)),fromPlan(...pointOn(lift,up?0:l,lane))];
+  const [a,b]=glide;aimAt=Math.atan2(b[0]-a[0],b[1]-a[1]);after=()=>{mall.start(lift,up)};hideHint();invalidate()
+ }
+ function visitRoom(r,inside=true,near=r===offer){
+  if(r.hall&&!hall){enterMall(r.front);return}
   if(!active)open(0,'street');else if(spot<0)choose('street',0,true);
   play(false);
   // Walk over only from a spot that sees the door. Otherwise start in front of it.
-  const near=inside&&r===offer;
-  if(near)roam();else{
+  if(near&&inside)roam();else if(hall){const [X,Z]=toWorld(r,r.mid,0);arrive(r.level,...toWorld(r,r.mid,4.6),X,Z)}else{
    glide=null;aimAt=null;within=null;
    const [x,z]=stores.nearestFree(...toWorld(r,r.mid,r.depth+6.2));free={x,z,y:1.6};lens=65;
    const [X,Z]=toWorld(r,r.mid,r.depth);yaw=Math.atan2(X-x,Z-z);pitch=.03;manual=true
@@ -140,11 +198,15 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   const r=within;if(!r)return;
   glide=[toWorld(r,r.mid,r.depth-1.1),toWorld(r,r.mid,r.depth+3.1)];aimAt=Math.atan2(-r.s,r.c);invalidate()
  }
- function doorway(){if(within)leaveRoom();else if(offer)visitRoom(offer)}
+ function doorway(){if(within)leaveRoom();else if(offer?.gate)hall?leaveMall(offer):enterMall(offer);else if(offer?.lift)ride(offer);else if(offer)visitRoom(offer)}
  const turnTo=(goal,k)=>{yaw+=Math.atan2(Math.sin(goal-yaw),Math.cos(goal-yaw))*k};
  function wander(dt,ahead,side){
+  const land=ground();
+  if(hall&&mall.riding){
+   const before=mall.level;mall.carry(free,dt,ahead);free.y=mall.height()+1.6;if(mall.level!==before)labels();return true
+  }
   if(glide){
-   if(ahead||side)glide=null;
+   if(ahead||side)glide=after=null;
    else{
     let left=dt*4.1;
     const total=glide.reduce(([l,x,z],[X,Z])=>[l+Math.hypot(X-x,Z-z),X,Z],[0,free.x,free.z])[0];
@@ -154,20 +216,20 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
     pitch+=(-.02-pitch)*Math.min(1,dt*3);
     if(!stopped.matches)left=Math.min(left,Math.max(.012,total*dt*3.2));
     while(glide.length&&left>0){const [X,Z]=glide[0],l=Math.hypot(X-free.x,Z-free.z);if(l<=left+.01){free.x=X;free.z=Z;left-=l;glide.shift()}else{free.x+=(X-free.x)*left/l;free.z+=(Z-free.z)*left/l;left=0}}
-    if(!glide.length)glide=null;
+    if(!glide.length){glide=null;const f=after;after=null;f?.()}
    }
   }else if(!glide&&aimAt!==null&&!drag&&Math.abs(Math.atan2(Math.sin(aimAt-yaw),Math.cos(aimAt-yaw)))>.01&&!ahead&&!side)turnTo(aimAt,stopped.matches?1:Math.min(1,dt*5));
   else aimAt=null;
   if(ahead||side){
    const l=Math.hypot(ahead,side),v=dt*(within?1.9:keys.has('ShiftLeft')?6.5:2.9)/l,a=Math.sin(yaw),b=Math.cos(yaw);
-   [free.x,free.z]=stores.step(free.x,free.z,(a*ahead-b*side)*v,(b*ahead+a*side)*v)
+   preset=-1;[free.x,free.z]=land.step(free.x,free.z,(a*ahead-b*side)*v,(b*ahead+a*side)*v)
   }
-  const r=stores.roomAt(free.x,free.z);if(r!==within){within=r;labels();changed()}
-  free.y+=((within?1.73:1.6)-free.y)*(1-Math.exp(-dt*6));lens+=(65-lens)*(1-Math.exp(-dt*4));
+  const r=land.roomAt(free.x,free.z);if(r!==within){within=r;labels();changed()}
+  free.y+=((hall?mall.height()+1.6:within?1.73:1.6)-free.y)*(1-Math.exp(-dt*6));lens+=(65-lens)*(1-Math.exp(-dt*4));
   return !!(glide||aimAt!==null||Math.abs(lens-65)>.1)
  }
  function draw(){
-  clearTimeout(timer);
+  clearTimeout(timer);if(veiled)return;
   const t=performance.now(),dt=now?Math.min(.125,(t-now)*.001):0;now=t;
   const plus=keys.has('KeyW')||keys.has('ArrowUp'),minus=keys.has('KeyS')||keys.has('ArrowDown');
   const side=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
@@ -206,15 +268,15 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   const a1=yaw+(preset===4?blend*rad*(boat?-14:-7):0),b1=pitch+(preset===4?blend*rad*(boat?4:-3):0);
   const dir=new T.Vector3(Math.sin(a1)*Math.cos(b1),Math.sin(b1),Math.cos(a1)*Math.cos(b1));
   camera.lookAt(dir.add(camera.position));camera.updateMatrixWorld();
-  if(!anchor||anchor.spot!==spot||anchor.boat!==boat||Math.abs(meters-anchor.m)>35||spot>=0&&Math.hypot(camera.position.x-anchor.x,camera.position.z-anchor.z)>45){
+  if(!hall&&(!anchor||anchor.spot!==spot||anchor.boat!==boat||Math.abs(meters-anchor.m)>35||spot>=0&&Math.hypot(camera.position.x-anchor.x,camera.position.z-anchor.z)>45)){
    anchor={m:meters,boat,spot,x:camera.position.x,z:camera.position.z};
    if(boat)lightBounds(0,-75,-10);else lightBounds(spot>=0?(!free&&views[spot][3]>7?276:128):167,camera.position.x,camera.position.z)
   }
-  const loading=boat?false:stores.update(camera,camera.aspect<.86||el.clientHeight<520);
+  const loading=boat?false:ground().update(camera,camera.aspect<.86||el.clientHeight<520);
   if(!boat){
-   const next=within?null:stores.target(camera,camera.getWorldDirection(new T.Vector3())),b=$('door');
-   const r=within||next,text=r?(within?'Выйти на улицу':'Войти · '+r.title):'';
-   offer=next;b.hidden=!r||!!glide;if(b.dataset.text!==text){b.dataset.text=text;b.lastElementChild.textContent=text;b.classList.toggle('leaving',!!within)}
+   const dir=camera.getWorldDirection(new T.Vector3()),next=within?null:hall?mall.target(camera,dir):portal(dir)||stores.target(camera,dir),b=$('door');
+   const r=within||next,text=!r?'':within?hall?'Выйти из магазина':'Выйти на улицу':r.lift?r.title+' · эскалатор':r.gate?hall?'Выйти на улицу · вход '+r.no:'Войти · '+r.title:'Войти · '+r.title;
+   offer=next;b.hidden=!r||!!glide;if(b.dataset.text!==text){b.dataset.text=text;b.lastElementChild.textContent=text;b.classList.toggle('leaving',!!within||hall&&!!r?.gate)}
   }else $('door').hidden=true;
   drawView(camera,true,moving);
   if(stride||side||turn||ahead||gliding||loading)invalidate();
@@ -226,7 +288,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   if(e.target===travel&&k.startsWith('Arrow'))return;
   if(['KeyE','Enter'].includes(k)&&(k==='KeyE'||e.target.tagName!=='BUTTON')&&!$('door').hidden){e.preventDefault();if(!e.repeat)doorway();return}
   if(spot>=0&&['PageUp','PageDown','Space'].includes(k)){
-   e.preventDefault();if(!e.repeat)stop(spot+(k==='PageDown'?-1:1));return
+   e.preventDefault();if(!e.repeat)stop((hall?preset:spot)+(k==='PageDown'?-1:1));return
   }
   if(k==='Space'){e.preventDefault();if(!e.repeat)play(!playing)}
   else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','ShiftLeft'].includes(k)){
@@ -239,7 +301,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
  $('door').onclick=doorway;
  $('walkBack').onclick=close;
  $('streets').onclick=()=>choose('street',0);$('shore').onclick=()=>choose(false);$('sail').onclick=()=>choose(true);
- $('stopPrev').onclick=()=>stop(free?nearest():nearest()-1);$('stopNext').onclick=()=>stop(nearest()+1);
+ $('stopPrev').onclick=()=>stop(hall?preset<0?0:preset-1:free?nearest():nearest()-1);$('stopNext').onclick=()=>stop(hall?preset+1:nearest()+1);
  options.onchange=()=>{stop(+options.value);options.blur()};
  $('goPlay').onclick=()=>{hideHint();play(!playing)};
  $('direct').onclick=aim;
@@ -258,12 +320,12 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
  };
  look.onlostpointercapture=()=>{drag=null;invalidate()};
  look.oncontextmenu=e=>e.preventDefault();
- look.addEventListener('wheel',e=>{e.preventDefault();if(spot>=0&&!free){zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),1,3.8);invalidate();return}if(free){const k=clamp(-e.deltaY*(e.deltaMode?.1:.004),-1,1);[free.x,free.z]=stores.step(free.x,free.z,Math.sin(yaw)*k,Math.cos(yaw)*k);invalidate();return}play(false);seek(meters-clamp(e.deltaY*(e.deltaMode?.95:.033),-15,15))},{passive:false});
+ look.addEventListener('wheel',e=>{e.preventDefault();if(spot>=0&&!free){zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),1,3.8);invalidate();return}if(free){const k=clamp(-e.deltaY*(e.deltaMode?.1:.004),-1,1);[free.x,free.z]=ground().step(free.x,free.z,Math.sin(yaw)*k,Math.cos(yaw)*k);invalidate();return}play(false);seek(meters-clamp(e.deltaY*(e.deltaMode?.95:.033),-15,15))},{passive:false});
  for(const [id,sign] of [['goNext',1],['goBack',-1]]){
   const b=$(id);b.oncontextmenu=e=>e.preventDefault();
   b.onpointerdown=e=>{hideHint();play(false);b.setPointerCapture(e.pointerId);down=sign;b.classList.add('held');invalidate();seek(meters+sign*.38*rate)};
   b.onlostpointercapture=()=>{down=null;b.classList.remove('held');invalidate()};
-  b.onclick=e=>{if(e.detail)return;if(spot<0){seek(meters+sign*rate);return}roam();[free.x,free.z]=stores.step(free.x,free.z,Math.sin(yaw)*sign*.7,Math.cos(yaw)*sign*.7);invalidate()}
+  b.onclick=e=>{if(e.detail)return;if(spot<0){seek(meters+sign*rate);return}roam();[free.x,free.z]=ground().step(free.x,free.z,Math.sin(yaw)*sign*.7,Math.cos(yaw)*sign*.7);invalidate()}
  }
- return {camera,open,enterRoom:visitRoom,leaveRoom,roam,get free(){return free&&{...free}},get within(){return within},get offer(){return offer},visit:(i=0)=>open(i,"street"),get spot(){return free?-1:spot},get zoom(){return zoom},setZoom(v){zoom=clamp(v,1,4);invalidate()},close,draw,key,stop,seek,aim,look:lookAt,play,get active(){return active},get boat(){return boat},get distance(){return meters},get length(){return path.length},get playing(){return playing}}
+ return {camera,open,enterRoom:visitRoom,enterMall,leaveMall,ride,arrive,get hall(){return hall},enterPlace(id){const q=inMall.get(id);if(q)enterMall(q)},leaveRoom,roam,get free(){return free&&{...free}},get within(){return within},get offer(){return offer},visit:(i=0)=>open(i,"street"),get spot(){return free?-1:spot},get zoom(){return zoom},setZoom(v){zoom=clamp(v,1,4);invalidate()},close,draw,key,stop,seek,aim,look:lookAt,play,get active(){return active},get boat(){return boat},get distance(){return meters},get length(){return path.length},get playing(){return playing}}
 }

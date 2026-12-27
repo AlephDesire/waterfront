@@ -56,10 +56,10 @@ export function fitoutAtlas(){
  cell('rug',()=>{R('#a9543f',0,0,S,S);R('#e6d4b1',24,24,S-48,S-48);R('#33505a',44,44,S-88,S-88);for(let i=0;i<4;i++)for(let j=0;j<4;j++){p.save();p.translate(110+i*98,110+j*98);p.rotate(PI/4);R('#e6d4b1',-28,-28,56,56);R('#a9543f',-17,-17,34,34);p.restore()}});
  atlas=new T.CanvasTexture(c);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;atlas.name='Walk-in rooms • synthetic atlas';return atlas
 }
-const uvOf=(name,a=0,b=0,A=1,B=1)=>{const i=cells[name],e=.004,m=v=>e+v*(1-2*e),X=i%4,Y=i>>2;const U=v=>(X+m(v))/4,V=v=>1-(Y+1-m(v))/4;return [U(a),V(b),U(A),V(b),U(A),V(B),U(a),V(B)]};
+export const uvOf=(name,a=0,b=0,A=1,B=1)=>{const i=cells[name],e=.004,m=v=>e+v*(1-2*e),X=i%4,Y=i>>2;const U=v=>(X+m(v))/4,V=v=>1-(Y+1-m(v))/4;return [U(a),V(b),U(A),V(b),U(A),V(B),U(a),V(B)]};
 const plain=uvOf('white',.5,.5,.5,.5);
 
-class Build{
+export class Build{
  constructor(){this.P=[];this.N=[];this.C=[];this.UV=[];this.I=[];this.G=[];this.o=[0,0,1,0]}
  // Run fn in a frame turned by rot about the vertical.
  at(x,z,rot,fn){
@@ -96,7 +96,7 @@ class Build{
  poster(x,z,y,w,h,name,glow=0,a=0,b=0,A=1,B=1){this.face([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[0,0,1],0xffffff,uvOf(name,a,b,A,B),glow)}
  frame(x,z,y,w,h,name,col=0x2b2622,glow=0){this.box(x,z-.02,y-.04,w+.08,.03,h+.08,col);this.poster(x,z+.006,y,w,h,name,glow)}
  person(x,z,turn,look,seat=false,y=0){
-  const f=figure(look,{seat,turn:x*3+z}),k=this.P.length/3,c=cos(turn),s=sin(turn),[,,C,S]=this.o;
+  const f=figure(look,{seat,turn:x*3+z,fine:!this.coarse}),k=this.P.length/3,c=cos(turn),s=sin(turn),[,,C,S]=this.o;
   for(let i=0;i<f.P.length;i+=3){
    const a=[f.P[i]*c+f.P[i+2]*s,f.P[i+1],f.P[i+2]*c-f.P[i]*s],n=[f.N[i]*c+f.N[i+2]*s,f.N[i+1],f.N[i+2]*c-f.N[i]*s];
    this.P.push(...this.pt(x+a[0],FLOOR+y+a[1],z+a[2]));this.N.push(C*n[0]-S*n[2],n[1],S*n[0]+C*n[2]);
@@ -118,13 +118,13 @@ const themes={
  books:['planks',0xd7b48c,0xe9dfcb,0x3f5146,null],toys:['planks',0xffffff,0xf8efd8,0xc75b3c,null],gifts:['planks',0xffffff,0xf2e7df,0x8b4a55,null],
  laundry:['check',0xffffff,0xeef3f5,0x2f7396,null],pets:['stone',0xffffff,0xf2efdf,0x6f8f4e,null],cars:['stone',0xffffff,0xeceeee,0x2a3036,null]
 };
-const guests=[
+export const guests=[
  [0xe8e3cf,0x40516a,0x302119,0xd19a73,0xedece2,'b',1,1],[0x9f4d36,0x2d4556,0x30231d,0xcd8860,0xddcdb3,'',1,1],
  [0x548278,0x282728,0x5c3626,0xc1896c,0x353331,'fl',1,1],[0xf1dfd3,0x7d614e,0x382722,0xe9aa85,0xf0f0e2,'fp',1,1],
  [0x556b88,0x353c3e,0x302c28,0xae7350,0x473329,'l',1,1],[0xdec99d,0x272c39,0x211c19,0xb07a55,0x47474a,'fl',1,1]
 ];
-const staff=(col,f)=>[col,0x26282b,f?0x4a2c20:0x2a211c,f?0xe3b08e:0xd09a76,0x222222,f?'flp':'l',1,1];
-const goods={
+export const staff=(col,f)=>[col,0x26282b,f?0x4a2c20:0x2a211c,f?0xe3b08e:0xd09a76,0x222222,f?'flp':'l',1,1];
+export const goods={
  box:[.12,.2,.22,[0xc8452f,0x2f6e9e,0xe5b53c,0x3f8a57,0xe9e4d6,0x7a4a86,0xd9763a]],bottle:[.085,.27,.085,[0x26402b,0x3a1c1d,0x6d7d4a,0x7b4b1d,0xb9c6b4]],
  jar:[.115,.16,.115,[0xb5803f,0x7c8b45,0xa4482e,0xd8c08a,0x5f4630]],book:[.038,.22,.16,[0x8f3b2c,0x2b4d66,0xd9c08b,0x35604b,0x643b5a,0xe7e0cf,0x1f2a33]],
  shoe:[.13,.095,.27,[0xf0eee9,0x2b2b2d,0x8a5a37,0xb44434,0x3f5f7c,0xcbb99a]],cloth:[.29,.13,.3,[0xe7e1d5,0x354658,0x99a590,0xb96b52,0xc9a86c,0x2b2b2e]],
