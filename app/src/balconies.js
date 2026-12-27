@@ -23,7 +23,7 @@ const matte=new T.MeshStandardMaterial({roughness:.81,side:T.DoubleSide,vertexCo
 const glass=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.415,depthWrite:false,roughness:.235,metalness:.09,side:T.DoubleSide});
 light.name='Balcony decor • frosted lanterns';matte.name='Balcony decor • timber, linen and pots';
 glass.name='Balcony glass inserts';glass.forceSinglePass=true;
-export function setBalconyLight(dusk){light.emissiveIntensity=dusk?2.45:0}
+export function setBalconyLight(dusk){light.emissiveIntensity=Number(dusk)*2.45}
 const beside=(a,b)=>Math.abs(a-b)<.00015;
 
 // Do not duplicate the original rail vertices in the opaque draw or GLB.

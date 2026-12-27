@@ -22,7 +22,7 @@ function track({points,stops}){
  return {stops,length,at,dir}
 }
 const routes=[track(shore),track(cruise)];
-export function createWalk({renderer,scene,skies,sun,flags,icon,drawView,invalidate,enter,leave,stores,changed=()=>{}}){
+export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,invalidate,enter,leave,stores,changed=()=>{}}){
  const camera=new T.PerspectiveCamera(63,1,.14,3100),look=$('look'),travel=$('travel'),options=$('walkStop');
  const keys=new Set(),target=sun.target.position,shadow=sun.shadow;
  let spot=-1,zoom=1,active=false,boat=false,path=routes[0],meters=0,offset=0,yaw=0,pitch=0,playing=false,rate=1,now=0,down=null,drag=null,anchor=null,timer,hint,manual=false,preset=-1;
@@ -101,7 +101,7 @@ export function createWalk({renderer,scene,skies,sun,flags,icon,drawView,invalid
   if(!active){
    enter();active=true;anchor=null;release();
    document.body.classList.add('walking');$('walkUI').hidden=false;
-   skies.set(scene,window.BW.studio.scene,flags.dusk,true,flags.amber);
+   relight();
    $('walkHint').style.opacity=1;clearTimeout(hint);hint=setTimeout(hideHint,7300);
   }
   choose(water,i);invalidate()
@@ -237,7 +237,7 @@ export function createWalk({renderer,scene,skies,sun,flags,icon,drawView,invalid
  window.addEventListener('blur',()=>{if(active){release();play(false)}});
  document.addEventListener('visibilitychange',()=>{if(active){release();if(document.hidden)play(false);else invalidate()}});
  $('door').onclick=doorway;
- $('walkBack').onclick=close;$('walkTime').onclick=()=>window.BW.lighting();
+ $('walkBack').onclick=close;
  $('streets').onclick=()=>choose('street',0);$('shore').onclick=()=>choose(false);$('sail').onclick=()=>choose(true);
  $('stopPrev').onclick=()=>stop(free?nearest():nearest()-1);$('stopNext').onclick=()=>stop(nearest()+1);
  options.onchange=()=>{stop(+options.value);options.blur()};

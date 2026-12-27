@@ -126,12 +126,12 @@ body.walking .ui,body.walking #labels{display:none!important}
 #stopper label:focus-within{outline:2px solid #e8a455;border-radius:4px}
 #tour [data-key=sail]{background:#e2eef5;color:#204e65}
 @media(min-width:761px) and (max-width:1220px){#tour button{padding:10px 8px;font-size:12px}}
-#photo{position:absolute;top:var(--top);right:calc(var(--pad) + 52px);width:min(278px,calc(100% - 24px));z-index:18;padding:13px 15px 15px;max-height:calc(100dvh - var(--top) - 16px);overflow-y:auto;scrollbar-width:thin}
-#photo .heading{font-weight:680;letter-spacing:-.3px;font-size:16px;margin-bottom:12px}
-#photo .heading button{width:26px;height:26px}
+#photo,#sky{position:absolute;top:var(--top);right:calc(var(--pad) + 52px);width:min(278px,calc(100% - 24px));z-index:18;padding:13px 15px 15px;max-height:calc(100dvh - var(--top) - 16px);overflow-y:auto;scrollbar-width:thin}
+#photo .heading,#sky .heading{font-weight:680;letter-spacing:-.3px;font-size:16px;margin-bottom:12px}
+#photo .heading button,#sky .heading button{width:26px;height:26px}
 .choice{background:#e8eeed;display:flex;gap:3px;padding:4px;border-radius:13px}
 .choice button{padding:10px 6px;flex:1;justify-content:center;border-radius:10px;font-size:13px}
-#photo .eyebrow{font-size:12px;font-weight:600;color:#556565;margin:12px 0 6px}
+#photo .eyebrow,#sky .eyebrow{font-size:12px;font-weight:600;color:#556565;margin:12px 0 6px}
 .sceneChecks{padding:9px 0}
 .sceneChecks label{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:7px 3px;cursor:pointer}
 #photo .fine{font-size:11.5px;line-height:1.39;margin:9px 3px 0}
@@ -143,10 +143,10 @@ body.walking .ui,body.walking #labels{display:none!important}
 .isSpot #walkBar #stopper button{width:42px}
 #layers{overflow:auto;scrollbar-width:thin}
 @media(min-width:761px) and (max-width:1290px){#tour button{padding:10px 7px;font-size:12px}}
-@media(max-width:760px){#photo{top:calc(var(--top) + 50px);right:var(--pad);max-height:calc(100dvh - var(--top) - 60px)}#tracks button{height:33px;padding:0 10px}}
+@media(max-width:760px){#photo,#sky{top:calc(var(--top) + 50px);right:var(--pad);max-height:calc(100dvh - var(--top) - 60px)}#tracks button{height:33px;padding:0 10px}}
 @media(max-width:495px){#tracks button svg{display:none}#tracks button{padding:0 8px;min-width:40px;font-size:12px}#tracks{gap:1px}#photoWalk{width:40px;height:40px}}
 @media(max-width:349px){#tracks button{padding:0 5px}#walkTop>.panel:not(#tracks){width:34px}}
-@media(max-height:558px){#walkFoot{bottom:23px}#photo{top:10px;max-height:calc(100dvh - 20px)}#photo .heading{margin-bottom:6px}#glass .eyebrow{margin-top:5px}#photo .fine{display:none}.sceneChecks label{padding:5px 3px}}
+@media(max-height:558px){#walkFoot{bottom:23px}#photo,#sky{top:10px;max-height:calc(100dvh - 20px)}#photo .heading,#sky .heading{margin-bottom:6px}#glass .eyebrow{margin-top:5px}#photo .fine{display:none}.sceneChecks label{padding:5px 3px}}
 
 #tour [data-key=gallery]{background:#134a52;color:#fff9eb}#tour [data-key=gallery]:hover{background:#1b6266}
 #loading{background-size:cover;background-position:61% 45%;background-color:#192e3d;color:#fff;align-content:end;padding:0 12px 12vh}
@@ -273,3 +273,19 @@ body.picked #popular,#header:has(#results:not([hidden])) #popular,body.walking #
 .mapPin:after{content:'';position:absolute;bottom:-10px;left:var(--pin);transform:translateX(-50%);width:12px;height:11px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
 .mapPin:hover{background:#176d63;color:white}
 .mapPin.maxiPin:hover{background:#b82b1d}.mapPin.sunPin:hover{background:#79450e}
+#sky{width:min(336px,calc(100% - 24px))}
+#skyNow{display:flex;align-items:center;gap:11px}
+#skyPlay{width:42px;height:42px;padding:0;border-radius:50%;flex-shrink:0}#skyPlay svg{fill:white}
+#skyClock{font-size:25px;font-weight:680;letter-spacing:-.7px;font-variant-numeric:tabular-nums;min-width:73px}
+#skyPart{color:#4f6462;font-size:14px}
+#skyHour{appearance:none;-webkit-appearance:none;display:block;height:34px;margin:7px 0 6px;cursor:ew-resize;background:none;touch-action:none}
+#skyHour::-webkit-slider-runnable-track{height:14px;border-radius:7px;box-shadow:inset 0 0 0 1px #0f2c3724;background:linear-gradient(90deg,#1b2c4b,#e59c76 8%,#f3d9a7 14%,#9fcbe8 25%,#86bfe6 55%,#a9cbe0 62%,#f0b064 69%,#cc6d57 73%,#38456f 77%,#16233f 88%,#0c1527)}
+#skyHour::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#1b2c4b,#e59c76 8%,#f3d9a7 14%,#9fcbe8 25%,#86bfe6 55%,#a9cbe0 62%,#f0b064 69%,#cc6d57 73%,#38456f 77%,#16233f 88%,#0c1527)}
+#skyHour::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid var(--forest);box-shadow:0 2px 6px #0d2c3755}
+#skyHour::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--forest)}
+#skyHour:focus-visible{outline:2px solid #e8a455;border-radius:9px}
+#sky .choice button{padding:9px 3px;font-size:12px;min-width:0}
+#sky .sceneChecks{padding:9px 0 0}
+#skySound,#skyMotion,#photoFilm,#photoMotion{accent-color:var(--forest)}
+#walkSound[aria-pressed=true]{background:#d9ece5;color:var(--forest)}
+@media(max-width:374px){#sky .choice button{font-size:11px;padding:9px 1px}}

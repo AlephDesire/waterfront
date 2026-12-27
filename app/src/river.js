@@ -56,8 +56,8 @@ const fragmentHeader=`
  varying vec3 savaPosition;
  uniform sampler2D savaMirror, savaWaves;
  uniform mat4 savaVP;
- uniform float savaTime, savaDusk, savaStrength;
- uniform vec3 savaSun;
+ uniform float savaTime, savaDusk, savaStrength, savaRain, savaWarm;
+ uniform vec3 savaSun, savaSky;
  vec3 waveBand(vec2 p){
    return (texture2D(savaWaves,p).rgb-.5)*2.;
  }
@@ -81,6 +81,8 @@ const surface=`
   vec3 capillary=waveBand(p/vec2(1.55,1.77)+t*vec2(-.063,.17));
   float wind=.99+.29*tide.b+.14*swell.b;
   vec2 slope=(.024*tide.xy+.061*(swell.xy*skew)+.079*chop.xy+.062*(ripple.xy*skew)+.059*capillary.xy)*axis*wind;
+  // Rain roughens the skin of the river and scatters the reflections.
+  if(savaRain>.01){vec3 drops=waveBand(p/.83+t*vec2(.31,-.27))+waveBand(skew*p/1.21-t*vec2(.23,.35));slope+=.075*savaRain*drops.xy;}
   vec3 n=normalize(vec3(slope.x,1.,slope.y));
   float nv=clamp(dot(n,eye),.014,1.);
   // Grazing-angle Fresnel is softened by the unresolved part of the waves.
@@ -88,13 +90,13 @@ const surface=`
   float sheen=mix(.11,.055,savaDusk)+.73*fresnel+.13*pow(grazing,2.);
   float variation=1.+.215*tide.b+.128*swell.b+.054*chop.b;
   vec3 body=totalDiffuse*mix(vec3(.74,.58,.49),vec3(.55,.65,.78),savaDusk)*variation;
-  vec3 sky=mix(vec3(.41,.59,.78),vec3(.024,.046,.103),savaDusk);
+  vec3 sky=savaSky;
   vec4 q=savaVP*vec4(savaPosition,1.);
   vec2 uv=q.xy/max(.001,q.w)*.5+.5;
   float scale=isOrthographic ? .22 : .54;
   vec2 offset=vec2(dot(slope,rightward)*(.38-.21*grazing),dot(slope,ahead))*scale;
   vec2 sampleAt=uv+clamp(offset,vec2(-.052),vec2(.052));
-  vec3 reflected=textureLod(savaMirror,sampleAt,.67).rgb;
+  vec3 reflected=textureLod(savaMirror,sampleAt,.67+1.5*savaRain).rgb;
   vec2 edge=min(sampleAt,1.-sampleAt);
   float valid=savaStrength*smoothstep(0.,.016,min(edge.x,edge.y));
   vec3 mirror=mix(sky,reflected,valid)*vec3(.82,.93,.97);
@@ -106,7 +108,7 @@ const surface=`
   float facet=dot(slope,vec2(.83,.56));
   float glitter=.104*smoothstep(.03,.145,dot(slope,ahead))*wind;
   float contrast=clamp(1.+.48*facet+1.91*dot(slope,ahead),.53,1.56);
-  outgoingLight=mix(body,mirror,sheen)*contrast+vec3(1.,.89,.71)*sun+sky*glitter;
+  outgoingLight=mix(body,mirror,sheen)*contrast+mix(vec3(1.,.89,.71),vec3(1.35,.79,.42),savaWarm)*sun+sky*glitter;
  }
  #include <opaque_fragment>
 `;
@@ -167,7 +169,7 @@ export function createReflections(scene,district,renderer){
  target.texture.name='Sava reflection';
  const uniforms={
   savaMirror:{value:target.texture},savaVP:{value:new T.Matrix4()},savaWaves:{value:windWaves()},
-  savaTime:{value:0},savaDusk:{value:0},savaStrength:{value:0},
+  savaTime:{value:0},savaDusk:{value:0},savaRain:{value:0},savaWarm:{value:0},savaSky:{value:new T.Vector3(.41,.59,.78)},savaStrength:{value:0},
   savaSun:{value:new T.Vector3(-.5,.7,.5).normalize()}
  };
  material.onBeforeCompile=shader=>{
@@ -184,9 +186,9 @@ export function createReflections(scene,district,renderer){
  let savedKey='',savedTime=-1;
  const invalidate=()=>{savedKey=''};
  renderer.domElement.addEventListener('webglcontextrestored',invalidate);
- function draw(camera,{dusk=false,moving=false,walking=false,time=0,small=false}={}){
+ function draw(camera,{air,moving=false,walking=false,time=0,small=false,boats=false}={}){
   uniforms.savaTime.value=time;
-  uniforms.savaDusk.value=Number(dusk);
+  uniforms.savaDusk.value=air.dusk;uniforms.savaRain.value=air.rain;uniforms.savaWarm.value=air.sunLike?air.warm*(1-air.cover):0;uniforms.savaSky.value.fromArray(air.mirror);
   uniforms.savaStrength.value=0;
   if(!water.visible)return;
   camera.updateMatrixWorld();
@@ -202,12 +204,13 @@ export function createReflections(scene,district,renderer){
   const resolution=Math.min(.76,(small?630:1140)/Math.max(size.x,size.y));
   const w=Math.max(2,Math.round(size.x*resolution)),h=Math.max(2,Math.round(size.y*resolution));
   const shadow=renderer.shadowMap,refresh=shadow.needsUpdate,dirty=shadow.enabled&&refresh;
-  const key=[dusk,shadow.enabled,w,h,scene.background?.uuid,scene.background?.version,...layers.map(o=>o.visible)].join('|');
+  const key=[shadow.enabled,w,h,scene.background?.uuid,scene.background?.version,...layers.map(o=>o.visible)].join('|');
   uniforms.savaStrength.value=amount;
   // Reproject the last image for small steps between updates. Rebuild as
   // soon as the camera stops, then animate only the surface until it moves.
   if(savedKey===key&&!dirty){
-   if(lastVP.equals(vp))return;
+   // Boats, trams and people go on moving in the mirror of a still camera.
+   if(lastVP.equals(vp)&&(!boats||time>=savedTime&&time-savedTime<(small?.42:walking?.16:.3)))return;
    if(perspective&&walking&&moving&&time>=savedTime&&time-savedTime<(small?.098:.058)
       &&lastPos.distanceToSquared(camera.position)<.6&&lastDir.dot(direction)>.998)return
   }

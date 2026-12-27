@@ -1,12 +1,14 @@
 import * as T from 'three';
 import route from '../data/walk.json';
+import streets from '../data/streets.json';
 import {random} from './geo.js';
+import {air} from './air.js';
 
 // Metres, facing local +Z, neutral pose 1.79 m. Every vertex is attached to
 // a local joint. Fetch three matrix rows per limb rather than redrawing
 // dozens of separate body parts. Close models add fingers, collars, cuffs,
 // sunglasses, shoe panels and faces. Distant figures use the same gait.
-const {sin,cos,PI,atan2,hypot}=Math,TAU=PI*2,clamp=T.MathUtils.clamp;
+const {sin,cos,PI,atan2,hypot,floor}=Math,TAU=PI*2,clamp=T.MathUtils.clamp;
 const lerp=(a,b,t)=>a+(b-a)*t, smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
 const members=new WeakMap(),nJoints=13;
 const looks=[
@@ -200,7 +202,54 @@ function population(D){
  }
  return people
 }
+// Pavements of the inner streets. A closed path goes round a block, an open
+// one is walked to its end and back.
+const blocks=streets.map(({loop,points})=>{
+ const p=loop?[...points,points[0]]:points,s=[0];
+ for(let i=1;i<p.length;i++)s[i]=s[i-1]+hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+ // The blocks around the boulevard are busier than the back streets.
+ const [x,z]=p[p.length>>1];
+ return {loop,p,s,length:s.at(-1),busy:x>-260&&x<130&&z>-430&&z<420?2:1}
+});
+function strangers(count,people){
+ const rnd=random(7741),total=blocks.reduce((n,b)=>n+b.length*b.busy,0),even=total/count;
+ let left=even*.3;
+ for(const route of blocks){
+  const step=even/route.busy;
+  while(left<route.length){
+   const dir=rnd()<.5?-1:1,variant=floor(looks.length*rnd());
+   const one=(variant,m,side)=>people.push({route,m,dir,side,pair:0,seat:null,variant,rank:rnd(),jitter:0,stride:1.27+.18*rnd(),speed:0,phase:rnd(),height:.975+.05*rnd(),width:.935+.124*rnd(),head:rnd()*TAU});
+   one(variant,left,dir*.32);const a=people.at(-1);a.speed=1.12+.36*rnd();
+   if(rnd()<.3){one((variant+1+floor(10*rnd()))%looks.length,left-.15,-dir*.36);const b=people.at(-1);b.speed=a.speed;b.rank=a.rank;b.pair=1}
+   left+=step*(.55+.9*rnd())
+  }
+  left-=route.length
+ }
+}
+function stroll(p,time){
+ const {loop,p:q,s,length:l}=p.route;
+ let m=p.m+p.speed*p.dir*time,dir=p.dir,turn=0;
+ if(loop)m=(m%l+l)%l;else{
+  m=(m%(2*l)+2*l)%(2*l);
+  // Ease through the about-turn over the last steps of an open path.
+  const edge=Math.min(m,Math.abs(m-l),2*l-m),ahead=dir>0?(m<l?l:2*l)-m:m>l?m-l:m;
+  if(edge<.7)turn=(ahead<=edge?.5:-.5)*(1-edge/.7);
+  if(m>l){m=2*l-m;dir=-dir}
+ }
+ let i=0,j=s.length-1;while(i+1<j){const k=(i+j)>>1;if(s[k]<=m)i=k;else j=k}
+ const t=(m-s[i])/(s[j]-s[i]||1),a=q[i],b=q[j],h=(q[i-1]||(loop?q.at(-2):a)),n=(q[j+1]||(loop?q[1]:b));
+ // Blend headings of neighbouring pieces, so nobody snaps round a corner.
+ let ux=b[0]-a[0],uz=b[1]-a[1];const w=t-.5,o=w<0?h:n,k=Math.abs(w),vx=w<0?a[0]-o[0]:o[0]-b[0],vz=w<0?a[1]-o[1]:o[1]-b[1],lu=hypot(ux,uz)||1,lv=hypot(vx,vz)||1e9;
+ ux=ux/lu*(1-k)+vx/lv*k;uz=uz/lu*(1-k)+vz/lv*k;const r=hypot(ux,uz)||1;ux/=r;uz/=r;
+ return [a[0]+(b[0]-a[0])*t+uz*p.side,.045,a[1]+(b[1]-a[1])*t-ux*p.side,atan2(ux*dir,uz*dir)+PI*turn]
+}
+// How many people are out at this hour and in this weather.
+export function crowd(){
+ const h=air.hour,day=Math.max(.22,smooth(h,5.6,9)*(1-.62*smooth(h,20.6,23.6)));
+ return day*(1-.5*air.rain-.35*air.snow)
+}
 const world=new T.Matrix4(),local=new T.Matrix4(),chest=new T.Matrix4(),euler=new T.Euler();
+const frustum=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),1.6);
 const joint=new T.Vector3(),v=new T.Vector3();
 function pose(data,row,p,time,vel){
  const scale=p.size,sit=!!p.seat,still=!!p.still,phase=(p.phase+time*vel/(p.stride*scale))%1;
@@ -226,9 +275,14 @@ function pose(data,row,p,time,vel){
   joint.set(side*armx,.436,-.012).applyMatrix4(chest);
   const ax=sit?-.55+.092*sin(p.head):.126+.048*sin(p.head)+(.336+.046*cos(p.head))*wave*side;
   const az=side*(sit?.025:.169+.022*sin(breath));
+  if(p.brolly&&side>0){
+   // The right hand carries an umbrella.
+   part(k,joint.x,joint.y,joint.z,-.25,0,.1);joint.set(0,-.309,0).applyMatrix4(local);part(k+1,joint.x,joint.y,joint.z,-2.05,0,-.18)
+  }else{
   part(k,joint.x,joint.y,joint.z,ax,twist*.55,az);
   joint.set(0,-.309,0).applyMatrix4(local);
-  part(k+1,joint.x,joint.y,joint.z,sit?-1.108-.072*sin(p.head):ax-.36+.054*sin(t*side)+.098*cos(p.head),-side*(sit?.33:.12),-side*(sit?.09:.046));
+  part(k+1,joint.x,joint.y,joint.z,sit?-1.108-.072*sin(p.head):ax-.36+.054*sin(t*side)+.098*cos(p.head),-side*(sit?.33:.12),-side*(sit?.09:.046))
+  }
   const hipX=cx+side*(sit?.113:.091),hipZ=sit?0:.012*wave*side;
   if(sit){
    const ankle=.096;
@@ -279,6 +333,7 @@ export function figure(look,{seat=false,turn=0}={}){
 }
 function fabric(texture){
  const m=new T.MeshStandardMaterial({roughness:.8,vertexColors:true});
+ m.defines.NO_WEATHER='';
  m.customProgramCacheKey=()=>'bw-prom-pedestrian';
  m.onBeforeCompile=shader=>{
   shader.uniforms.walkCycle={value:texture};
@@ -325,6 +380,18 @@ function fabric(texture){
  };
  return m
 }
+function umbrellas(count){
+ const P=[],C=[],I=[],n=10,ring=(r,y)=>{const k=P.length/3;for(let i=0;i<n;i++){const a=i*TAU/n;P.push(.06+r*sin(a),y-(i%2?0:.025)*r,.1+r*cos(a));C.push(1,1,1)}return k};
+ const rows=[ring(.03,2.27),ring(.27,2.21),ring(.46,2.09),ring(.55,1.96)];
+ for(let j=1;j<4;j++)for(let i=0;i<n;i++){const a=rows[j-1]+i,b=rows[j-1]+(i+1)%n,c=rows[j]+i,d=rows[j]+(i+1)%n;I.push(a,c,b,b,c,d)}
+ // Shaft from the hand to the tip.
+ const k=P.length/3;for(const [x,y,z] of [[.235,1.12,.37],[.06,2.34,.1]])for(const [u,v] of [[.011,0],[-.006,.01],[-.006,-.01]]){P.push(x+u,y,z+v);C.push(.12,.12,.12)}
+ for(let i=0;i<3;i++){const j=(i+1)%3;I.push(k+i,k+j,k+3+i,k+j,k+3+j,k+3+i)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+ const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T.DoubleSide});m.defines.NO_WEATHER='';
+ const o=new T.InstancedMesh(g,m,count);o.name='Umbrellas';o.frustumCulled=false;o.count=0;o.setColorAt(0,new T.Color());o.instanceColor.setUsage(T.DynamicDrawUsage);return o
+}
+const canopies=[0x20242a,0x20242a,0x2b3a55,0x8f2f35,0x20242a,0x3f5a4c,0xd8cdb6,0x574463,0xc98a2e,0x2b3a55].map(c=>new T.Color(c));
 function shade(count){
  // Static district shadow maps need not be refreshed at every moving step.
  // A soft contact patch and sun-aligned penumbra travel with each figure.
@@ -335,15 +402,15 @@ function shade(count){
  });
  const mesh=new T.InstancedMesh(g,m,count*2);mesh.frustumCulled=false;mesh.renderOrder=3;mesh.name='Walkers • contact shadows';return mesh
 }
-export function createWalkers(D){
+export function createWalkers(D,few=false){
  const group=new T.Group();group.name='Sava • pedestrians';
- const people=population(D);
+ const people=population(D);strangers(few?130:300,people);
  const data=new Float32Array(nJoints*12*people.length);
  const tx=new T.DataTexture(data,3*nJoints,people.length,T.RGBAFormat,T.FloatType);
  tx.needsUpdate=true;
  const cloth=fabric(tx),batches=[];
  for(let i=0;i<looks.length;i++){
-  const size=people.filter(p=>p.variant===i).length;
+  const size=Math.max(1,people.filter(p=>p.variant===i).length);
   const pair=[];
   for(const fine of [false,true]){
    const g=character(looks[i],fine);
@@ -354,41 +421,51 @@ export function createWalkers(D){
   }
   batches.push(pair)
  }
- const shadow=shade(people.length);group.add(shadow);
- members.set(group,{people,data,tx,batches,shadow});
+ const shadow=shade(people.length),brollies=umbrellas(people.length);group.add(shadow,brollies);
+ members.set(group,{people,data,tx,batches,shadow,brollies});
  updateWalkers(group,0,null,false);return group
 }
 export function updateWalkers(group,timeSeconds,camera,walking){
  const state=members.get(group);
  if(!group.visible||!state)return;
  const time=Number.isFinite(timeSeconds)?timeSeconds:0;
- const {data,tx,batches,shadow,people}=state;
+ const {data,tx,batches,shadow,people,brollies}=state;
  for(const b of group.children)b.count=0;
  const eye=camera?.position;
+ // Street people are drawn only where they can be told apart.
+ const reach=walking?165:0,close=!walking&&camera&&camera.top-camera.bottom<520,share=crowd();
+ const rainy=air.rain>.4,foul=air.rain>.3||air.snow>.3,sunlit=air.sunLike&&air.cover<.5&&air.elevation>4,vx=air.vector.x,vz=air.vector.z,slant=atan2(-vx,-vz),out=.63/(hypot(vx,vz)||1);
+ if(camera){camera.updateMatrixWorld();frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))}
  for(let i=0;i<people.length;i++){
   const p=people[i],dir=p.dir;
-  const vel=dir>0?1.232:1.347;
+  if(p.seat&&foul||air.snow>.5&&looks[p.variant][5].includes('s'))continue;
+  if(p.route&&(p.rank>share||!walking&&!close))continue;
+  if(!p.route&&(i*.618%1)>share+.12)continue;
+  const vel=p.route?p.speed:dir>0?1.232:1.347;
   let m=((p.m+vel*dir*time)%length+length)%length;
   if(p.pair)m-=.23+1.06*(interval(m,start-12,end+10,19)+interval(m,759,1018,12));
   if(m<0)m+=length;
-  const [x,y,z,angle]=p.seat||place(m,dir,p.pair,p.jitter);
+  const [x,y,z,angle]=p.route?stroll(p,time):p.seat||place(m,dir,p.pair,p.jitter);
   const d=walking&&eye?hypot(x-eye.x,z-eye.z):Infinity;
   if(walking&&d>355)continue;
   // Do not fill the entire viewport with a shoulder while the user
   // steps to a side at the narrowest stretch by the survey benches.
-  if(walking&&d<.35)continue;
+  if(walking&&d<(p.route?.75:.35))continue;
+  if(p.route){if(walking&&d>reach)continue;ball.center.set(x,1,z);if(!frustum.intersectsSphere(ball))continue}
+  p.brolly=rainy&&!p.seat&&(i*.377%1)<.8;
   const kind=looks[p.variant],size=p.size=p.height*kind[6],w=p.width*kind[7];
   const mesh=batches[p.variant][+(d<35)];
   pose(data,i,p,time,vel);
   world.makeRotationY(angle).scale(v.set(w,size,size)).setPosition(x,y,z);
   mesh.geometry.attributes.personIndex.array[mesh.count]=i;
   mesh.setMatrixAt(mesh.count++,world);
+  if(p.brolly){brollies.setColorAt(brollies.count,canopies[i%canopies.length]);brollies.setMatrixAt(brollies.count++,world)}
   if(d<93||!walking){
-   const ramp=interval(m,start,end,1),h=p.seat?0:ramp*(1.24*PI/bridge[1])*cos((m-start)*PI/bridge[1]);
+   const ramp=interval(m,start,end,1),h=p.seat||p.route?0:ramp*(1.24*PI/bridge[1])*cos((m-start)*PI/bridge[1]);
    world.makeRotationY(angle).multiply(local.makeRotationX(-h*dir)).scale(v.set(1.03,1,1.27)).setPosition(x,y+.022,z);
    shadow.setMatrixAt(shadow.count++,world);
-   if(!p.seat&&h===0){
-    world.makeRotationY(2.22).scale(v.set(.87,1,2.38)).setPosition(x+.50,y+.019,z-.38);
+   if(!p.seat&&h===0&&sunlit){
+    world.makeRotationY(slant).scale(v.set(.87,1,2.38)).setPosition(x-vx*out,y+.019,z-vz*out);
     shadow.setMatrixAt(shadow.count++,world)
    }
   }
@@ -398,6 +475,7 @@ export function updateWalkers(group,timeSeconds,camera,walking){
   b.visible=!!b.count;
   if(!b.visible)continue;
   b.instanceMatrix.needsUpdate=true;
+  if(b.instanceColor)b.instanceColor.needsUpdate=true;
   const a=b.geometry.attributes.personIndex;if(a)a.needsUpdate=true
  }
 }

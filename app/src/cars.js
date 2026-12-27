@@ -9,11 +9,12 @@ const tyre=0x171a20,black=0x141920,steel=0x69747e,silver=0xc0c8ce,
  charcoal=0x383e43,rim=0xc7cdd3,white=0xffffff,upholstery=0x171c22;
 const paintList=[0xe9e9e5,0xf4f3ef,0x939da5,0xb7b9b8,0x42494f,0x21242a,0x213a50,0x384353,0x223d42,0x783533,0x4d565b,0xddd8cc,0x9ca5ae,0x34373c,0xdee0e2];
 const tint=new T.Color(),geometries=new Map();
-function material(channel){
+function material(channel,dry=false){
  const o={side:T.DoubleSide,vertexColors:true};
  const m=new T.MeshStandardMaterial({...o,roughness:[.245,.125,.79,.33,.31,.135][channel],metalness:[.38,.29,.02,.71,.13,.19][channel]});
  if(channel===V){m.transparent=true;m.opacity=.62;m.depthWrite=false}
  if(channel===L)m.emissive.set(0x392211);
+ if(dry)m.defines.NO_WEATHER='';
  m.name=['Clearcoat paint','Smoked glass','Rubber and trim','Satin alloy','Lamp lenses','Tinted glazing'][channel];
  return m
 }
@@ -335,7 +336,7 @@ export function createCar(kind=0,paint=kind?0x6a8495:0x9f302a){
  const group=new T.Group();
  group.name=kind?'Crossover':'Saloon';
  geometry(kind,2).forEach((g,ch)=>{
-  const mesh=new T.Mesh(g,material(ch));mesh.name=mesh.material.name;
+  const mesh=new T.Mesh(g,material(ch,true));mesh.name=mesh.material.name;
   if(ch===P)mesh.material.color.set(paint);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
  });

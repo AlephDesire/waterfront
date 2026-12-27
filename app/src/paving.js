@@ -79,6 +79,7 @@ function material(key){
     diffuseColor.rgb*=1.+(${key==='lawn' ? '0.21' : key==='road' ? '0.11' : '0.068'})*(m+.49*n);
   `)
  };
+ if(key==='road')m.defines.WX_ROAD='';
  m.customProgramCacheKey=()=>key;
  materials.set(key,m);return m
 }

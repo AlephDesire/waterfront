@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Belgrade Waterfront · 7.1</title>
+<title>Belgrade Waterfront · 7.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='12' fill='%23115653'/%3E%3Cpath d='M12 31V15l7-4v20M22 31V8l8 5v18' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head><body>
@@ -24,8 +24,8 @@
  <div class="fine">Проектные корпуса показаны по планам застройщика. Арка старого моста демонтирована в 2025 году.</div>
 </div>
 <div class="ui" id="rail">
- <button class="panel icon lightMode" id="lightMap" title="Вечер" aria-label="Вечер" data-icon="moon"></button>
- <button class="panel icon photoButton" id="photoMap" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+ <button class="panel icon lightMode" id="lightMap" title="Время и погода" aria-label="Время и погода"></button>
+ <button class="panel icon photoButton" id="photoMap" data-icon="camera" title="Камера" aria-label="Камера"></button>
  <button class="panel" id="north" title="Север сверху" aria-label="Север сверху"><svg id="needle" viewBox="0 0 44 44" width="44" height="44"><text x="22" y="12" font-size="10" text-anchor="middle" fill="#183532" font-weight="700">N</text><path d="M22 14L16 32L22 28Z" fill="#c26749"/><path d="M22 14L28 32L22 28Z" fill="#873c2a"/></svg></button>
  <div class="panel stack"><button id="plus" data-icon="plus" title="Приблизить" aria-label="Приблизить"></button><button id="minus" data-icon="minus" title="Отдалить" aria-label="Отдалить"></button></div>
  <div class="panel stack"><button id="left" data-icon="left" title="Поворот влево" aria-label="Поворот влево"></button><button id="right" data-icon="right" title="Поворот вправо" aria-label="Поворот вправо"></button></div>
@@ -47,9 +47,9 @@
  <div id="walkTop">
   <button class="panel" id="walkBack" data-icon="map" aria-label="Вернуться на карту">Карта</button>
   <div class="segments panel" id="tracks"><button id="shore" data-icon="walk">Берег</button><button id="sail"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24" width="19" height="19"><path d="M7 10V6h10v4M12 6V3M3 12l9-3 9 3-3 6H6ZM2 21q2-2 5 0t5 0 5 0 5 0"/></svg>С реки</button><button id="streets">Улицы</button></div>
-  <button class="lightMode panel icon" id="walkTime" data-icon="moon" aria-label="Вечер"></button>
- <div id="walkTools"><button class="panel" id="placeInWalk" hidden>Карточка</button><button class="panel" id="near" data-icon="store">Рядом</button><button class="panel" id="sunSeason" aria-pressed="true" title="Показать или скрыть летнюю мебель">☀ Лето</button></div>
- <button class="panel icon photoButton" id="photoWalk" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+  <button class="lightMode panel icon" id="walkTime" title="Время и погода" aria-label="Время и погода"></button>
+ <div id="walkTools"><button class="panel" id="placeInWalk" hidden>Карточка</button><button class="panel" id="near" data-icon="store">Рядом</button><button class="panel" id="sunSeason" aria-pressed="true" title="Показать или скрыть летнюю мебель">☀ Лето</button><button class="panel" id="walkSound"></button></div>
+ <button class="panel icon photoButton" id="photoWalk" data-icon="camera" title="Камера" aria-label="Камера"></button>
  </div>
  <div id="walkFoot">
   <button id="door" hidden><span data-icon="door"></span><b></b></button>
@@ -80,8 +80,8 @@
   <div class="studyActions"><button id="locate" data-icon="target">На карте</button><button id="studioGLB" data-icon="download">GLB</button></div>
  </section>
  <div id="zoomSet" class="panel stack">
-  <button class="lightMode" id="lightStudio" title="Вечер" aria-label="Вечер" data-icon="moon"></button>
- <button class="photoButton" id="photoStudio" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
+  <button class="lightMode" id="lightStudio" title="Время и погода" aria-label="Время и погода"></button>
+ <button class="photoButton" id="photoStudio" data-icon="camera" title="Камера" aria-label="Камера"></button>
   <button id="zoomIn" data-icon="plus" aria-label="Приблизить"></button>
   <button id="restoreAngle" data-icon="fit" aria-label="Сбросить вид"></button>
   <button id="zoomOut" data-icon="minus" aria-label="Отдалить"></button>
@@ -92,9 +92,20 @@
  </div>
  <div id="studyCredit">© OpenStreetMap contributors · ODbL</div>
 </div>
-<section id="photo" class="panel" aria-label="Свет и камера" hidden>
- <div class="row heading">Свет и камера<button id="hidePhoto" class="icon" data-icon="close" aria-label="Закрыть"></button></div>
- <div id="times" class="choice"><button data-hour="day">День</button><button data-hour="amber">Закат</button><button data-hour="dusk">Вечер</button></div>
+<section id="sky" class="panel" aria-label="Время и погода" hidden>
+ <div class="row heading">Время и погода<button id="hideSky" class="icon" data-icon="close" aria-label="Закрыть"></button></div>
+ <div id="skyNow"><button id="skyPlay" class="primary" data-icon="play" title="Прокрутить день" aria-label="Прокрутить день"></button><strong id="skyClock">14:30</strong><span id="skyPart">День</span></div>
+ <input type="range" id="skyHour" min="5" max="24" step=".05" value="14.5" aria-label="Время суток">
+ <div class="choice"><button data-hour="dawn">Рассвет</button><button data-hour="day">День</button><button data-hour="amber">Закат</button><button data-hour="dusk">Вечер</button><button data-hour="night">Ночь</button></div>
+ <div class="eyebrow">Погода</div>
+ <div class="choice"><button data-weather="clear">Ясно</button><button data-weather="cloud">Облачно</button><button data-weather="rain">Дождь</button><button data-weather="snow">Снег</button></div>
+ <div class="sceneChecks">
+  <label>Звуки района<input type="checkbox" id="skySound"></label>
+  <label>Движение в сцене<input type="checkbox" id="skyMotion"></label>
+ </div>
+</section>
+<section id="photo" class="panel" aria-label="Камера" hidden>
+ <div class="row heading">Камера<button id="hidePhoto" class="icon" data-icon="close" aria-label="Закрыть"></button></div>
  <div id="glass"><div class="eyebrow">Приближение</div><div class="choice"><button data-zoom="1">1×</button><button data-zoom="1.6">1,6×</button><button data-zoom="2.5">2,5×</button></div></div>
  <div class="sceneChecks">
   <label>Фоторежим<input type="checkbox" id="photoFilm"></label>
@@ -142,14 +153,15 @@
  <p>Источники по каждой записи открываются в карточках. Состав мест может меняться. Адрес здания или отметка на плане не указывают точный вход. Арендаторы, для которых не определено помещение, остаются в каталоге без новой вывески.</p>
  <h3>Управление</h3><p>Тяните карту одним пальцем или мышью. Два пальца меняют масштаб и поворачивают камеру. На компьютере для поворота и наклона удерживайте правую кнопку или Shift. Нажмите на дом, чтобы открыть его карточку.</p>
  <p>В «Ракурсах» нажмите на миниатюру, чтобы открыть место в 3D с тем же освещением. На вертикальном экране угол обзора шире. Миниатюры показывают исходную сцену, даже если вы заменили часть зданий.</p>
- <p>Значок камеры открывает настройки «День», «Закат» и «Вечер». Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
+ <p>Значок камеры открывает настройки кадра. Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
  <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру или выберите другой ракурс из списка. Стрелки вверх и вниз, клавиши W, A, S, D и кнопки внизу экрана включают свободную ходьбу. Пробел и Page Up открывают следующий ракурс.</p>
  <p>Когда вы смотрите на дверь магазина или кафе, внизу появляется кнопка «Войти». Клавиша E делает то же самое. Внутри можно ходить, выход — та же кнопка. Все такие места собраны в меню «Внутрь». Обстановка и товары условны.</p>
  <p>Если источник указывает только здание, витрина заведения стоит на фасаде условно. Магазины с простыми надписями вроде «Пекара» или «Књижара» добавлены для заполнения первых этажей и не обозначают реальных арендаторов. Всё это отключает слой «Условные витрины». Движение транспорта и людей смоделировано.</p>
  <p>«Прогулка» открывает два маршрута. Потяните за вид, чтобы осмотреться. Удерживайте стрелки или W и S для движения вдоль маршрута. Клавиши A и D позволяют сместиться в сторону. Кнопка ▶ и пробел запускают и останавливают движение. Внизу можно выбрать точку обзора и скорость. Esc возвращает на карту.</p>
  <p>Маршруты служат для обзора модели. Дальний фон, освещение, интерьеры, мебель и транспорт условны. Данные не предназначены для навигации.</p>
  <p>В меню «Дворы» есть четыре вида на общие сады и площадки. В режиме «Фасады» доступны 13 домов. Выберите линию внизу экрана, затем дом по названию. Потяните за модель, чтобы повернуть её. Сдвиньте вид двумя пальцами или перетащите с зажатой клавишей Shift.</p>
- <p>Значок луны переключает карту, прогулку и фасады с дневного света на вечерний. Чтобы вернуться, нажмите на солнце. Свет в окнах и на улицах условный. Он сохраняется в HTML. В GLB остаются геометрия и материалы.</p>
+ <p>Значок солнца или луны открывает «Время и погоду». Ползунок ведёт день от рассвета до ночи, кнопка ▶ прокручивает его сама. Рядом можно включить облака, дождь или снег. В снег летняя мебель убрана. Свет в окнах и на улицах условный. Время и погода сохраняются в HTML. В GLB остаются геометрия и материалы.</p>
+ <p>Там же и кнопкой с динамиком в прогулке включаются звуки: машины, трамвай, река, дождь, шаги и музыка у кафе. Их создаёт браузер, это не записи с места. Прохожие, трамвай и лодки условны, маршруты и расписание не настоящие. Их можно убрать в слоях.</p>
  <h3>Точность</h3><p>Контуры зданий и улиц взяты из OpenStreetMap в декабре 2026 года. Этажность секций может включать первый уровень. Высота большинства домов рассчитана по этажам. Фасады, кровли и озеленение смоделированы приближённо. Для Perla и Riviera ориентиром служили планы и визуализации архитекторов. Статус сдачи домов не проверялся.</p>
  <p>Три проектных корпуса и исторический мост включаются в меню слоёв. Краны, ограждения и фундаменты на стройплощадках условны. Положение техники и стадия работ не отражают фактическое состояние.</p>
  <h3>Использование в проектах</h3><p>В режиме 3D можно скачать текущую сцену или отдельный дом в GLB. Для замены подойдёт автономная модель GLB 2.0 в метрах. После замены сохраните карту в новый HTML. В файл войдут ваши модели и настройки слоёв.</p>
@@ -158,7 +170,7 @@
  <button class="secondary" style="margin-top:7px" id="exportFirst">Скачать первую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportSecond">Скачать вторую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportQuay">Скачать набережную GLB</button>
- <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.1 · Three.js r170.</p>
+ <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.2 · Three.js r170.</p>
 </div></div>
 <input hidden id="file" type="file" accept=".glb">
 <div id="loading"><strong>Belgrade Waterfront</strong><small>© OpenStreetMap contributors · ODbL</small><span>Загружаю карту…</span></div>

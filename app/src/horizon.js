@@ -41,56 +41,97 @@ function horizon(){
 import amberURL from '../assets/sky-amber.jpg';
 // The background samples the full panorama. A smaller copy lights the PBR
 // surfaces. This avoids creating three full-size PMREMs on a handset.
-export async function createSkies(D){
+export async function createSkies(D,renderer){
  const loader=new T.TextureLoader();
  const textures=await Promise.all([dayURL,amberURL,duskURL].map(url=>loader.loadAsync(url)));
- const probes=textures.map(map=>{
-  map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;
-  const c=document.createElement('canvas');c.width=1024;c.height=512;
-  c.getContext('2d').drawImage(map.image,0,0,1024,512);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;
-  return t
- });
+ for(const map of textures){map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping}
+ // One small panorama lights the reflections. It is mixed from the three
+ // photographs for the current hour and cloud, so a single PMREM is enough.
+ const probe=new T.WebGLRenderTarget(1024,512,{depthBuffer:false,type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType});
+ probe.texture.mapping=T.EquirectangularReflectionMapping;probe.texture.name='Sky probe';
+ const tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+ const mixer=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{maps:{value:textures},share:{value:[1,0,0]},shift:{value:[0,0,0]},cloud:{value:new T.Color()},cover:{value:0}},
+  vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 at;uniform sampler2D maps[3];uniform float share[3],shift[3],cover;uniform vec3 cloud;
+  void main(){
+   vec3 c=vec3(0.);
+   if(share[0]>0.)c+=share[0]*textureLod(maps[0],at+vec2(shift[0],0.),0.).rgb;
+   if(share[1]>0.)c+=share[1]*textureLod(maps[1],at+vec2(shift[1],0.),0.).rgb;
+   if(share[2]>0.)c+=share[2]*textureLod(maps[2],at+vec2(shift[2],0.),0.).rgb;
+   gl_FragColor=vec4(mix(c,cloud*(.75+.5*at.y)*smoothstep(.42,.52,at.y),cover*.9),1.);
+  }`});
+ const sheet=new T.Mesh(tri,mixer),flat=new T.OrthographicCamera(-1,1,1,-1,0,1),stage=new T.Scene();sheet.frustumCulled=false;stage.add(sheet);
+ function mixProbe(a){
+  const u=mixer.uniforms;
+  // Leading panorama first. Its own turn stays in environmentRotation.
+  const k=a.sky.indexOf(Math.max(...a.sky));
+  u.share.value=a.sky.slice();u.shift.value=a.spin.map(v=>(v-a.spin[k])/(2*Math.PI));u.cloud.value.copy(a.cloud);u.cover.value=a.cover;
+  const old=renderer.getRenderTarget();renderer.setRenderTarget(probe);renderer.render(stage,flat);renderer.setRenderTarget(old);
+  probe.texture.needsPMREMUpdate=true;turn=a.spin[k]
+ }
+ let turn=0,mixed='';
  const context=horizon();
  const fog=new T.FogExp2(),back=new T.Color();
  const mat=new T.ShaderMaterial({depthWrite:false,side:T.BackSide,
-  uniforms:{sky:{value:textures[0]},spin:{value:0},gain:{value:1},sunVec:{value:new T.Vector3()},radiance:{value:0},warm:{value:0}},
+  uniforms:{maps:{value:textures},share:{value:[1,0,0]},spin:{value:[0,0,0]},gain:{value:1},sunVec:{value:new T.Vector3()},radiance:{value:0},warm:{value:0},
+   cloud:{value:new T.Color()},cover:{value:0},stars:{value:0},glow:{value:0},time:{value:0}},
   vertexShader:`varying vec3 aim;
   void main(){aim=position;
     vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*aim,1.);
     gl_Position=clip.xyww;
   }`,
   fragmentShader:`varying vec3 aim;
-  uniform sampler2D sky;uniform float spin,gain,warm,radiance;uniform vec3 sunVec;
+  uniform sampler2D maps[3];uniform float share[3],spin[3],gain,warm,radiance,cover,stars,glow,time;uniform vec3 sunVec,cloud;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(41.31,289.17)))*4375.85);}
+  float noise(vec2 p){
+   vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+  }
   void main(){
-   vec3 dir=normalize(aim);
-   vec2 st=vec2(.5+(atan(dir.z,dir.x)+spin)*.159154943,.5+asin(clamp(dir.y,-1.,1.))*.318309886);
-   vec3 c=texture2D(sky,st).rgb*gain;
+   vec3 dir=normalize(aim),c=vec3(0.);
+   float az=atan(dir.z,dir.x),lat=.5+asin(clamp(dir.y,-1.,1.))*.318309886;
+   if(share[0]>0.)c+=share[0]*textureLod(maps[0],vec2(.5+(az+spin[0])*.159154943,lat),0.).rgb;
+   if(share[1]>0.)c+=share[1]*textureLod(maps[1],vec2(.5+(az+spin[1])*.159154943,lat),0.).rgb;
+   if(share[2]>0.)c+=share[2]*textureLod(maps[2],vec2(.5+(az+spin[2])*.159154943,lat),0.).rgb;
+   c*=gain;
+   // The panorama was taken at dusk. Its afterglow fades to navy with the stars.
+   c=mix(c,dot(c,vec3(.3,.5,.2))*vec3(.62,.86,1.75),.86*stars);
+   if(glow>0.)c+=glow*vec3(.06,.047,.045)*exp(-max(dir.y,0.)*7.);
+   if(stars>0.&&dir.y>.02){
+    vec2 p=vec2(az*57.,asin(dir.y)*62.),id=floor(p);p.x*=1.;
+    float r=hash(id);
+    if(r>.955){vec2 q=fract(p)-.5-.5*(vec2(hash(id+3.),hash(id+9.))-.5);q.x*=max(.25,cos(asin(dir.y)));
+     c+=stars*vec3(.85,.91,1.)*smoothstep(.0,.28,dir.y)*(.25+.75*fract(r*91.))*exp(-dot(q,q)*520.);}
+   }
    float peak=clamp(dot(dir,sunVec),0.,1.);
    vec3 sun=mix(vec3(1.,.945,.84),vec3(1.,.65,.285),warm);
    c+=sun*radiance*(.18*pow(peak,31.)+.54*pow(peak,480.)+1.6*pow(peak,9000.)+9.*smoothstep(.999976,.999993,peak));
+   if(cover>0.){
+    vec2 p=dir.xz/(abs(dir.y)+.16)*1.15+vec2(time*.006,time*.003);
+    float n=.55*noise(p)+.29*noise(p*2.3+4.)+.16*noise(p*5.1+9.);
+    vec3 grey=cloud*mix(1.16,mix(.72,1.2,n),smoothstep(0.,.22,dir.y));
+    c=mix(c,grey,smoothstep(0.,1.,cover*1.45-.45*n));
+   }
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`});
  const sky=new T.Mesh(new T.BoxGeometry(2,2,2),mat);sky.frustumCulled=false;sky.renderOrder=-9999;sky.name='Atmosphere';context.add(sky);
- const angle=Math.PI/180;
- function set(scene,studio,night,walk,amber=false){
-  const k=night?2:amber?1:0,sun=scene.children.find(o=>o.isDirectionalLight);
-  const u=mat.uniforms;
-  u.sky.value=textures[k];
-  u.gain.value=[1.11,1.31,.84][k];u.radiance.value=[1,1.35,0][k];u.warm.value=Number(amber);
-  u.spin.value=[34.19-142.8,34.8-156,4.0][k]*angle;
-  const az=(amber?156:142.8)*angle,el=(amber?10.02:47.9)*angle;
-  u.sunVec.value.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
-  sun.userData.vector=u.sunVec.value.clone().multiplyScalar(1480);
+ // coarse skips the reflection probe while the slider is being dragged.
+ function set(scene,studio,a,walk,coarse=false){
+  const u=mat.uniforms,sun=scene.children.find(o=>o.isDirectionalLight);
+  u.share.value=a.sky;u.spin.value=a.spin;u.gain.value=a.gain;u.radiance.value=a.sunny;u.warm.value=a.warm;
+  u.cloud.value.copy(a.cloud);u.cover.value=a.cover;u.stars.value=a.stars;u.glow.value=a.glow*(1-.6*a.cover);
+  u.sunVec.value.copy(a.vector);
+  sun.userData.vector=a.vector.clone().multiplyScalar(1480);
   sun.position.copy(sun.target.position).add(sun.userData.vector);
-  scene.environment=studio.environment=probes[k];
-  scene.environmentRotation.y=studio.environmentRotation.y=u.spin.value;
+  const key=[...a.sky,...a.spin].map(v=>v.toFixed(3)).join()+a.cover.toFixed(2)+a.cloud.getHex();
+  if(!coarse&&key!==mixed){mixed=key;mixProbe(a)}
+  scene.environment=studio.environment=probe.texture;
+  scene.environmentRotation.y=studio.environmentRotation.y=turn;
+  scene.environmentIntensity=a.probe;
   context.visible=walk;
-  scene.background=back.setHex([0xdce6e6,0xe9ddce,0x13263e][k]);
-  scene.environmentIntensity=[.41,.295,.131][k];
-  fog.color.setHex([0xacc3db,0xffcf9e,0x565886][k]);
-  fog.density=[.000935,.00122,.00106][k];scene.fog=walk?fog:null
+  scene.background=back.copy(a.back);
+  fog.color.copy(a.fog);fog.density=a.haze;scene.fog=walk?fog:null
  }
- return {day:probes[0],dusk:probes[2],amber:probes[1],set,context}
+ return {probe:probe.texture,set,context,refresh(){mixed=''},tick(t){mat.uniforms.time.value=t}}
 }

@@ -114,6 +114,7 @@ function surfaces(){
  ];
  // A spray of leaves catches light like a rounded volume, even where one
  // sees its underside. The export keeps ordinary two-sided glTF normals.
+ materials[1].defines.WX_LEAF='';
  materials[1].onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
     '#include <normal_fragment_begin>\nnormal *= faceDirection;')

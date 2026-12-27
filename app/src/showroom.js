@@ -101,11 +101,14 @@ export function showroom({renderer,district,environment,renderFrame,requestDraw,
  const eg=eveningCanvas.getContext('2d'),shades=eg.createLinearGradient(0,0,0,512);
  shades.addColorStop(0,'#192c46');shades.addColorStop(.72,'#435a70');shades.addColorStop(1,'#243444');
  eg.fillStyle=shades;eg.fillRect(0,0,4,512);const blue=new T.CanvasTexture(eveningCanvas);blue.colorSpace=T.SRGBColorSpace;
- function lighting(dusk,amber=false){
-  scene.background=dusk?blue:bg;scene.environmentIntensity=dusk?.115:.37;
-  hemi.intensity=dusk?.49:amber?1.12:1.39;sun.intensity=dusk?.68:amber?2.75:2.4;
-  ambient.intensity=dusk?.055:.17;sun.color.setHex(dusk?0x9dc6ff:amber?0xffb572:0xffefd7);
-  hemi.color.setHex(dusk?0xa2c8fa:amber?0xb4cdf9:0xebf6ff);hemi.groundColor.setHex(dusk?0x6a718b:0xd1bb9c)
+ const shadeTone=new T.Color();
+ function lighting({dusk,gold:amber}){
+  // The façade study keeps a steady studio light. Only its tone follows the hour.
+  const n=T.MathUtils.smoothstep(dusk,.15,1),g=amber*(1-n),mix=(a,b,c)=>(a+(b-a)*g)*(1-n)+c*n;
+  const tint=(c,a,b,d)=>c.setHex(a).lerp(shadeTone.setHex(b),g).lerp(shadeTone.setHex(d),n);
+  scene.background=dusk>.5?blue:bg;scene.environmentIntensity=mix(.37,.37,.115);
+  hemi.intensity=mix(1.39,1.12,.49);sun.intensity=mix(2.4,2.75,.68);ambient.intensity=mix(.17,.17,.055);
+  tint(sun.color,0xffefd7,0xffb572,0x9dc6ff);tint(hemi.color,0xebf6ff,0xb4cdf9,0xa2c8fa);tint(hemi.groundColor,0xd1bb9c,0xd1bb9c,0x6a718b)
  }
  function open(id,side=0){
   active=true;el.hidden=false;document.body.classList.add('studio-active');facade=side;choose(Math.max(0,frontIDs.indexOf(id)))

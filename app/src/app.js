@@ -13,7 +13,7 @@ import {readyPaving} from './paving.js';
 import {updateTrees} from './trees.js';
 import {updateCars} from './cars.js';
 import {setQuayLight} from './quay.js';
-import {createMotor,updateMotor} from './motor.js';
+import {createMotor,updateMotor,tramSlots} from './motor.js';
 import {createWalkers,updateWalkers} from './walkers.js';
 import {readyRetail,setRetailLight,updateRetail} from './retail.js';
 import {setBalconyLight} from './balconies.js';
@@ -25,6 +25,12 @@ import {createSkies} from './horizon.js';
 import {showroom} from './showroom.js';
 import {first,second,localModels,facades as frontIDs} from './lines.js';
 import {createLightCycle} from './lights.js';
+import {air,wx,setHour,drift,presets,kinds,clock,createPrecipitation} from './air.js';
+import {createSkyPanel} from './sky.js';
+import {createTrams} from './tram.js';
+import {createBoats} from './boats.js';
+import {createSound} from './sound.js';
+import shoreline from '../data/walk.json';
 import {Batch} from './geo.js';
 const $=id=>document.getElementById(id);
 const customState=JSON.parse($('custom-state').textContent);
@@ -37,6 +43,9 @@ const icons={
  camera:'M9 5l1-2h4l1 2h4a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3H9ZM16.3 13a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0M18 9h.06',
  walk:'M14 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0 M5 13l1-4 5-2 4 5 4 1 M12 8l-2 7 5 2 2 5 M10 15l-1 4-4 3',
  play:'M7 4L20 12 7 20Z',pause:'M8 5v14M16 5v14',up:'M5 15l7-7 7 7',
+ rain:'M7 15a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.5 8 3.6 3.6 0 0 1 18 15M8.5 17l-1 4M12.7 17l-1 4M17 17l-1 4',
+ snow:'M12 2v20M3.4 7l17.2 10M20.6 7L3.4 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5',
+ sound:'M4 9v6h4l5 4.5v-15L8 9ZM16.5 8.5a5 5 0 0 1 0 7M19 5.7a9 9 0 0 1 0 12.6',mute:'M4 9v6h4l5 4.5v-15L8 9ZM17 9.5l5 5M22 9.5l-5 5',
  moon:'M20.7 14.1A9 9 0 0 1 9.9 3.3a9 9 0 1 0 10.8 10.8Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6l1.5 1.5m0-15.6l-1.5 1.5M5.7 18.3l-1.5 1.5',
  prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
@@ -55,10 +64,12 @@ const all=[...D.buildings,...future],records=new Map(all.map(b=>[b.id,b])),ctx=p
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rad=Math.PI/180;
 const tower='w670824807',mall='w542341429',station='w23653372';
-let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,skies,cycle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
-const scenes=gallery({before:()=>{closeMenus();photo?.hide();$('help').hidden=true}});
-const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
+let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,skies,cycle,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
+const scenes=gallery({before:()=>{closeMenus();photo?.hide();skyPanel?.hide();$('help').hidden=true}});
+const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
 for(const k of Object.keys(flags))if(typeof customState.layers?.[k]==='boolean')flags[k]=customState.layers[k];
+air.hour=customState.sky?.hour??(flags.dusk?presets.dusk:flags.amber?presets.amber:presets.day);
+if(kinds[customState.sky?.weather])air.weather=customState.sky.weather;
 const visible=b=>(b.role!=='context'||flags.context)&&(b.role!=='proposed'||flags.projects);
 const live=()=>all.filter(visible);
 const mobile=()=>matchMedia('(max-width:760px),(max-height:560px)').matches;
@@ -72,7 +83,7 @@ async function build(){
  renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  scene=new T.Scene();scene.background=new T.Color(0xdce6e6);
- skies=await createSkies(D);const sky=skies.day;scene.environment=sky;scene.environmentIntensity=.22;
+ skies=await createSkies(D,renderer);const sky=skies.probe;scene.environment=sky;scene.environmentIntensity=.22;
  camera=new T.OrthographicCamera(-1,1,1,-1,50,5100);
  const hemi=new T.HemisphereLight(0xebf4ff,0xd4c7af,1.62);
  sun=new T.DirectionalLight(0xffedcd,2.31);sun.position.set(-780,1120,525);sun.target.position.set(-75,0,-10);
@@ -80,18 +91,24 @@ async function build(){
  Object.assign(sun.shadow.camera,{left:-856,right:856,top:850,bottom:-850,near:100,far:3000});
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.22;sun.shadow.bias=-.000065;
  scene.add(hemi,sun,sun.target,new T.AmbientLight(0xfafcff,.19));
- district=createDistrict();motor=createMotor(D);walkers=createWalkers(D);scene.add(district.root,motor,walkers);reflection=createReflections(scene,district,renderer);
+ district=createDistrict();motor=createMotor(D);walkers=createWalkers(D,small);trams=createTrams(tramSlots(motor));boats=createBoats();fallout=createPrecipitation(small);
+ scene.add(district.root,motor,walkers,trams.group,boats.group,fallout.group);reflection=createReflections(scene,district,renderer);
  scene.add(skies.context);
  lens=createLens(renderer);
- studio=showroom({renderer,district,environment:sky,renderFrame:(s,c)=>lens.draw(s,c,flags,small),requestDraw:invalidate,download,back:id=>{if(id)select(id,true)}});
+ studio=showroom({renderer,district,environment:sky,renderFrame:(s,c)=>{
+  // The model on the studio floor stays dry.
+  const {x,y}=wx;wx.x=wx.y=0;try{lens.draw(s,c,flags,small,true)}finally{wx.x=x;wx.y=y}
+ },requestDraw:invalidate,download,back:id=>{if(id)select(id,true)}});
  cycle=createLightCycle({scene,renderer,hemi,sun,studio,district,D});
  applySurfaces(district,scene);
  stores=createStores({scene,district,D,flags,renderer});
- walk=createWalk({stores,scene,renderer,skies,sun,flags,icon,invalidate,drawView,
+ walk=createWalk({stores,scene,renderer,relight:()=>relight(),sun,flags,icon,invalidate,drawView,
    enter:()=>{if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
    leave:()=>{updateLayers();resize()}
  });
- photo=createPhoto({flags,renderer,walk,studio,render,lighting,updateLayers,toast,invalidate,closeMenus});
+ sound=createSound({motor,trams,boats,shore:shoreline.points});
+ skyPanel=createSkyPanel({icon,flags,setTime,setWeather,sound,closeMenus,toast,setMotion:v=>{flags.motion=v;updateLayers()}});
+ photo=createPhoto({flags,renderer,walk,studio,render,stamp:()=>clock(air.hour).replace(':','-')+(air.weather==='clear'?'':'_'+air.weather),updateLayers,toast,invalidate,closeMenus});
  await Promise.all([readyPaving(),readyRetail(),readySurfaces()]);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(walk.active)walk.close();if(studio.active)studio.close();mode(true);toast('Временно включён план района')});
  canvas.addEventListener('webglcontextrestored',()=>{updateLayers();mode(false)});
@@ -123,24 +140,33 @@ function updateCamera(){
 }
 function drawView(cam,walking,moving){
  const now=performance.now()*.001;
- if(flags.motion&&previousT&&!document.hidden)lifeT+=clamp(now-previousT,0,.18);
+ const dt=previousT&&!document.hidden?clamp(now-previousT,0,.18):0;
+ if(flags.motion)lifeT+=dt;
  previousT=now;
+ if(drift(dt,!flags.motion))relight(true,true);
+ if(skyPanel.running&&dt){air.hour+=dt*.34;if(air.hour>=24)air.hour=5;relight(true)}
+ wx.z=lifeT%600;skies.tick(lifeT);
  updateTrees(district.trees,cam,walking);
- updateMotor(motor,lifeT,flags.dusk,cam);
- updateWalkers(walkers,lifeT,cam,walking);
+ updateMotor(motor,lifeT,air.headlights,cam);
+ updateWalkers(walkers,lifeT,cam,walking);trams.update(lifeT,cam,walking);boats.update(lifeT);
+ fallout.update(cam,walking,lifeT,walk?.within,renderer.domElement.height);
+ if(sound.on){const p=cam.position,e=cam.matrixWorld.elements;sound.update({eye:{x:p.x,y:p.y,z:p.z,boat:walking&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?walk.within:null,span:cam.top-cam.bottom,active:true})}
  // Still assets stay available to the glTF exporter in their standard poses.
- const cars=district.traffic.visible;
+ const cars=district.traffic.visible,falling=fallout.group.visible;
  try{
   district.traffic.visible=false;
-  reflection(cam,{dusk:flags.dusk,small,moving,walking,time:lifeT});
-  lens.draw(scene,cam,flags,small);
- }finally{district.traffic.visible=cars}
- if(!walking&&flags.motion&&!moving&&!document.hidden&&(flags.traffic||flags.people))
-  tickTimer=setTimeout(invalidate,cam.top-cam.bottom<370?47:115)
+  fallout.group.visible=false;
+  reflection(cam,{air,small,moving,walking,time:lifeT,boats:flags.motion&&flags.boats});
+  fallout.group.visible=falling;
+  lens.draw(scene,cam,flags,small,!!(walking&&walk.within));
+ }finally{district.traffic.visible=cars;fallout.group.visible=falling}
+ if(!walking&&flags.motion&&!moving&&!document.hidden&&(flags.traffic||flags.people||flags.boats||falling))
+  tickTimer=setTimeout(invalidate,falling?(small?70:42):cam.top-cam.bottom<370?47:115)
 }
 function render(){
  clearTimeout(tickTimer);
  if(walk?.active){canvas.hidden=false;plan.hidden=true;walk.draw();return}
+ if(sound?.on&&(inPlan||studio?.active))sound.update({eye:cam,dir:{x:1,z:0},active:false});
  if(studio?.active){canvas.hidden=false;plan.hidden=true;studio.draw();return}
  plan.hidden=!inPlan;canvas.hidden=inPlan;
  if(inPlan)renderPlan(ctx,D,live(),{width,height,...cam},flags,selected);
@@ -185,30 +211,42 @@ function mode(p){
  if(unchanged)Object.assign(cam,home());else if(selected)focus(records.get(selected),0);
  viewModeControls();invalidate()
 }
-const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',people:'Прохожие',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
+const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',people:'Прохожие',tram:'Трамвай',boats:'Лодки на Саве',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
+// Gallery views and links keep the light they were composed for.
 function lighting(v=!flags.dusk){
  if(!cycle)return;
- flags.dusk=v===true||v==='dusk';flags.amber=v==='amber';updateLayers()
+ const snowed=air.weather==='snow';
+ air.weather='clear';drift(0,true);skyPanel.run(false);air.hour=v===true?presets.dusk:presets[v]??presets.day;
+ snowed?updateLayers():relight()
 }
-for(const btn of document.querySelectorAll('.lightMode'))btn.onclick=()=>lighting();
+function setTime(h,coarse=false){air.hour=clamp(+h||0,5,24);relight(coarse)}
+function setWeather(kind){
+ if(!cycle||!kinds[kind])return;
+ air.weather=kind;if(!flags.motion)drift(0,true);updateLayers()
+}
+// Everything that depends on the hour or the weather, and nothing heavier.
+// coarse: a slider or a time lapse is moving. steady: the sun stays put.
+function relight(coarse=false,steady=false){
+ if(!cycle)return;
+ setHour(air.hour);flags.dusk=air.dusk>.5;flags.amber=!flags.dusk&&air.gold>.7;
+ const now=performance.now(),fine=!coarse||now-probeAt>(small?900:380);if(fine)probeAt=now;
+ cycle.set(air,false);setRetailLight(district.retail,air.dusk);setBalconyLight(air.dusk);setQuayLight(district.quay,air.quay);setSurfaceLight(air.dusk);
+ skies.set(scene,studio.scene,air,!!walk?.active,!fine);
+ if(!steady&&(!coarse||now-shadowAt>(small?320:130))){shadowAt=now;renderer.shadowMap.needsUpdate=true}
+ reflection.invalidate();clearTimeout(settle);if(coarse)settle=setTimeout(relight,240);
+ document.body.classList.toggle('dusk',flags.dusk&&!inPlan);skyPanel?.refresh();invalidate()
+}
 function updateLayers(){
  for(let [key,on] of Object.entries(flags))if($('f-'+key))$('f-'+key).checked=on;
  if(district){
   for(let key of ['trees','traffic','context','projects','bridge'])district[key].visible=flags[key];
   district.construction.visible=flags.sites;district.court.visible=district.gardens.visible=flags.trees;
-  motor.visible=flags.traffic;walkers.visible=flags.people;district.retail.visible=flags.shops;
-  cycle.set(flags.dusk,false,flags.amber);
-  updateRetail(district.retail,district,flags.planMarks,flags.summer,flags.brands,flags.infill);$('sunSeason').setAttribute('aria-pressed',String(flags.summer&&flags.shops));setRetailLight(district.retail,flags.dusk);
-  setBalconyLight(flags.dusk);reflection.invalidate();
-  setQuayLight(district.quay,flags.amber?.28:flags.dusk);setSurfaceLight(flags.dusk);
-  skies.set(scene,studio.scene,flags.dusk,!!walk?.active,flags.amber);
-  document.body.classList.toggle('dusk',flags.dusk&&!inPlan);
-  for(const btn of document.querySelectorAll('.lightMode')){
-   btn.title=flags.dusk?'Переключить на день':'Переключить на вечер';btn.setAttribute('aria-label',btn.title);
-   btn.setAttribute('aria-pressed',String(flags.dusk));btn.innerHTML=icon(flags.dusk?'sun':'moon')
-  }
+  motor.visible=flags.traffic;trams.group.visible=flags.tram;boats.group.visible=flags.boats;walkers.visible=flags.people;district.retail.visible=flags.shops;
+  // Terraces are packed away for the snow.
+  const summer=flags.summer&&air.weather!=='snow';
+  updateRetail(district.retail,district,flags.planMarks,summer,flags.brands,flags.infill);$('sunSeason').setAttribute('aria-pressed',String(summer&&flags.shops));
   district.construction.getObjectByName('plot19').visible=!flags.projects;
-  sun.castShadow=flags.shadows;renderer.shadowMap.needsUpdate=true
+  sun.castShadow=flags.shadows;relight()
  }
  if(selected&&!visible(records.get(selected)))deselect();
  invalidate()
@@ -392,7 +430,7 @@ function saveMap(){
    for(let i=0;i<d.length;i+=24576)bits.push(btoa(String.fromCharCode(...d.subarray(i,i+24576))));
    models[id]={data:bits.join(''),adjust:district.models.get(id).slot.userData.override}
   }
-  const state=JSON.stringify({layers:flags,models:district?models:customState.models}).replaceAll('<','\\u003c');
+  const state=JSON.stringify({layers:flags,sky:{hour:air.hour,weather:air.weather},models:district?models:customState.models}).replaceAll('<','\\u003c');
   const html=pristine.replace('id="custom-state">{}',()=>'id="custom-state">'+state);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='BW_Custom.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Карта сохранена с настройками слоёв и моделями')
  }catch(e){console.error(e);toast('Не удалось сохранить карту. Попробуйте уменьшить размер моделей.')}
@@ -506,6 +544,8 @@ view.onpointercancel=e=>pointers.delete(e.pointerId);
 view.addEventListener('wheel',e=>{e.preventDefault();anim=null;activeTour('');zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY*(e.deltaMode===1?.036:.0014),-.49,.49)))},{passive:false});
 window.addEventListener('keydown',e=>{
  if(directory.active)return;
+ if(skyPanel?.active&&e.key==='Escape'){skyPanel.hide();e.preventDefault();return}
+ if(e.target.id==='skyHour')return;
  if(photo?.active&&e.key==='Escape'){photo.hide();e.preventDefault();return}
  if(walk?.active){walk.key(e);return}if(studio?.active){studio.key(e);return}if(e.key==='Escape'){if(!$('help').hidden)$('help').hidden=true;else if(!yardsMenu.hidden)closeMenus();else if(!$('layers').hidden||!$('results').hidden)closeMenus();else deselect();return}
  if(e.target.tagName==='INPUT'||!$('help').hidden)return;
@@ -515,7 +555,7 @@ window.addEventListener('resize',()=>{
  resize();
  if(!selected&&!walk?.active&&!studio?.active&&pins.scope)pins.show(pins.scope)
 });
-const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false)},
+const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false)},
  onMap:p=>{if(walk?.active)walk.close();if(studio?.active)studio.close();select(p.bid,true,p)},
  canWalk:p=>!!walk&&!district?.models.get(p.bid)?.override,
  canEnter:p=>!!walk&&byPlace.has(p.id)&&!district?.models.get(p.bid)?.override,
@@ -526,7 +566,7 @@ const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();scenes
   toast(r.guess?'Витрина и обстановка условные. В источниках указано только здание.':'Обстановка внутри условная.',4200)
  },
  onWalk:(p,summer=false)=>{if(!walk)return;flags.shops=true;
- if(summer)flags.summer=true;
+ if(summer){flags.summer=true;if(air.weather==='snow')air.weather='clear'}
  if(!summer&&p.accuracy==='plan')flags.planMarks=true;
  if(p.accuracy==='location'&&/^maxi/i.test(p.name))flags.brands=true;
  if(records.get(p.bid)?.role==='context')flags.context=true;
@@ -553,7 +593,8 @@ const pins=pointsUI({directory,project,records,visible,flags,changed:(subset,sco
 }});
 $('near').onclick=()=>{if(walk?.active)directory.show({near:walk.camera.position})};
 $('sunSeason').onclick=()=>{
- flags.summer=!(flags.shops&&flags.summer);flags.shops=true;updateLayers()
+ if(air.weather==='snow'){air.weather='clear';flags.summer=true}else flags.summer=!(flags.shops&&flags.summer);
+ flags.shops=true;updateLayers()
 };
 // Ray / façade hit testing in local metres for taps in street mode.
 let tap=null;
@@ -583,7 +624,7 @@ $('look').addEventListener('pointerup',e=>{
   if(a<0||a>len||y<(f.bottom??0)||y>f.height)continue;
   nearest=f.placeID;best=t;unit=null
  }
- if(flags.summer){
+ if(flags.summer&&air.weather!=='snow'){
   const grp=district.retail.getObjectByName('Summer terraces');
   for(const item of grp.children){
    if(!item.visible)continue;
@@ -598,6 +639,6 @@ async function init(){
  small=mobile();await build();await restoreModels();makeLayers();resize(true);makeLabels();activeTour('home');render();$('loading').hidden=true;
  if(!renderer){document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
  if(!renderer)toast('WebGL 2 недоступен. Открыт интерактивный план.',6000);
- window.BW={stores,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL()
+ window.BW={stores,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL()
 }
 init().catch(e=>{console.error(e);$('loading').lastElementChild.textContent='Ошибка запуска. '+e.message})

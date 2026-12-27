@@ -64,11 +64,15 @@ function move(obj,t){
  obj.m.makeRotationY(-Math.atan2(z,c)).setPosition(a.x+(b.x-a.x)*q,0,a.z+(b.z-a.z)*q);
  obj.d=a.d+(b.d-a.d)*q
 }
-function layout(routes,D){
+function layout(routes,D,trams){
  const rnd=random(66394),all=[];
- for(const route of routes){
+ for(const [k,route] of routes.entries()){
   const count=Math.floor(route.duration/3.95),gap=route.duration/count;
+  // Two trams share each main street. The cars around them make room.
+  const slots=k>1?[Math.floor(count*(k===2?.18:.34)),Math.floor(count*(k===2?.68:.84))]:[];
   for(let i=0;i<count;i++){
+   const near=slots.find(j=>Math.abs(j-i)<2);
+   if(near!==undefined){rnd();if(near===i)trams.push({route,delay:gap*(i+.2)});continue}
    const car={route,delay:gap*(i+.1+.26*rnd()),m:new T.Matrix4()};
    move(car,0);all.push(car)
   }
@@ -164,7 +168,7 @@ function flares(count){
 }
 
 export function createMotor(D){
- const all=layout(roads(D),D);
+ const trams=[],all=layout(roads(D),D,trams);
  // The temporary X coordinate is a stable vehicle id before the template
  // is split into saloon and crossover batches by createCars.
  const group=createCars({cars:all.map((o,i)=>[i,0,0])}),banks=new Map();
@@ -192,7 +196,7 @@ export function createMotor(D){
  group.add(floor,beams,glints);
  group.userData.moving=all.filter(o=>o.route).length;
  group.userData.still=all.length-group.userData.moving;
- live.set(group,{all,banks,floor,beams,glints,
+ live.set(group,{all,trams,banks,floor,beams,glints,
   frustum:new T.Frustum(),vp:new T.Matrix4(),bounds:new T.Sphere(new T.Vector3(),13)
  });
  updateMotor(group,0,false);return group
@@ -247,4 +251,13 @@ export function updateMotor(group,timeInSeconds,dusk=false,camera=null){
   roll.needsUpdate=true;matrix.needsUpdate=true
  }
  state.t=t;state.night=night
+}
+export const tramSlots=group=>live.get(group).trams;
+// Closest moving car to a listener: [distance, dx, dz].
+export function nearestCar(group,eye){
+ let best=[1e9];
+ for(const car of live.get(group)?.all||[]){
+  if(!car.route)continue;const e=car.m.elements,d=Math.hypot(e[12]-eye.x,e[14]-eye.z);if(d<best[0])best=[d,e[12]-eye.x,e[14]-eye.z]
+ }
+ return best
 }

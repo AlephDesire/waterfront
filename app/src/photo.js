@@ -1,16 +1,15 @@
 // Download an actual camera render. Keep geodata attribution with the image.
 // Only the drawing buffer changes, so interactive layout and framing stay put.
 const $=id=>document.getElementById(id);
-export function createPhoto({flags,renderer,walk,studio,render,lighting,updateLayers,toast,invalidate,closeMenus}){
+export function createPhoto({flags,renderer,walk,studio,render,stamp,updateLayers,toast,invalidate,closeMenus}){
  const panel=$('photo');
  function hide(){panel.hidden=true}
  function refresh(){
   $('glass').hidden=!walk.active;
   $('photoMotion').parentElement.hidden=studio.active;
   $('photoFilm').checked=flags.film;$('photoMotion').checked=flags.motion;
-  const hour=flags.dusk?'dusk':flags.amber?'amber':'day';
-  for(let n of panel.querySelectorAll('button[data-hour],button[data-zoom]')){
-   const active=n.dataset.hour===hour||Math.abs(Number(n.dataset.zoom)-walk.zoom)<.01;
+  for(let n of panel.querySelectorAll('button[data-zoom]')){
+   const active=Math.abs(Number(n.dataset.zoom)-walk.zoom)<.01;
    n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active))
   }
  }
@@ -36,7 +35,7 @@ export function createPhoto({flags,renderer,walk,studio,render,lighting,updateLa
  function capture(){
   button.disabled=true;
   const mode=walk.active?(walk.spot>=0?'Street':walk.boat?'Sava':'Promenade'):studio.active?studio.id:'District';
-  const file='BW_'+mode+'_'+(flags.dusk?'BlueHour':flags.amber?'Sunset':'Day')+'_'+new Date().toISOString().replaceAll(':','-').slice(0,19)+'.jpg';
+  const file='BW_'+mode+'_'+stamp()+'_'+new Date().toISOString().replaceAll(':','-').slice(0,19)+'.jpg';
   try{
    const c=still();
    c.toBlob(blob=>{
@@ -50,7 +49,6 @@ export function createPhoto({flags,renderer,walk,studio,render,lighting,updateLa
  button.onclick=capture;
  $('hidePhoto').onclick=hide;
  for(const n of document.querySelectorAll('.photoButton'))n.onclick=toggle;
- for(const n of panel.querySelectorAll('[data-hour]'))n.onclick=()=>{lighting(n.dataset.hour);refresh()};
  for(const n of panel.querySelectorAll('[data-zoom]'))n.onclick=()=>{walk.setZoom(+n.dataset.zoom);refresh()};
  $('photoMotion').onchange=e=>{flags.motion=e.target.checked;updateLayers()};
  $('photoFilm').onchange=e=>{flags.film=e.target.checked;updateLayers()};

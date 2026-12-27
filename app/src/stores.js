@@ -102,7 +102,8 @@ export function createStores({scene,district,D,flags,renderer}){
   if(basic)return;
   basic=new T.MeshBasicMaterial({map:fitoutAtlas(),vertexColors:true,side:T.DoubleSide});basic.name='Room • baked light';
   glass=new T.MeshStandardMaterial({color:0xc4d6d8,transparent:true,opacity:.13,roughness:.06,metalness:.2,side:T.DoubleSide,depthWrite:false});glass.name='Room • glazing';
-  metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35,side:T.DoubleSide})
+  metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35,side:T.DoubleSide});
+  glass.defines.NO_WEATHER=metal.defines.NO_WEATHER=''
  }
  function meshesOf(r){
   const list=[];

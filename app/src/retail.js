@@ -436,9 +436,10 @@ export function createRetail(D){
 export function setRetailLight(group,dusk){
  const state=styles.get(group);if(!state)return;
  const m=state.mats;
- m[1].emissiveIntensity=dusk?1.13:.30;
- m[6].emissiveIntensity=m[4].emissiveIntensity=m[2].emissiveIntensity=dusk?1.36:.44;
- m[3].emissiveIntensity=dusk?2.45:.33;
+ const k=Number(dusk),mix=(a,b)=>a+(b-a)*k;
+ m[1].emissiveIntensity=mix(.30,1.13);
+ m[6].emissiveIntensity=m[4].emissiveIntensity=m[2].emissiveIntensity=mix(.44,1.36);
+ m[3].emissiveIntensity=mix(.33,2.45);
 }
 export function updateRetail(group,district,allowPlans=group.userData.planMarks??false,summer=group.userData.summer??true,brands=group.userData.brands??true,infill=group.userData.infill??true){
  Object.assign(group.userData,{planMarks:allowPlans,summer,brands,infill});
