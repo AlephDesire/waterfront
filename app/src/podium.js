@@ -66,15 +66,21 @@ export function createPodium(b) {
       const a=i*2*Math.PI/7+angle+phase,rr=scale*r*(.88+.20*rnd());
       return [x+rr*Math.cos(a),y+dy*h,z+rr*Math.sin(a)];
     });
-    const layers=[band(.55,0,0),band(1,.4,.18),band(.6,.9,.29)];
+    // A dark core carries a loose shell of leaves, so the outline is not a polyhedron.
+    const layers=[band(.44,.06,0),band(.8,.42,.18),band(.46,.83,.29)];
     for(let i=0;i<7;i++){
       const j=(i+1)%7;
       for(let m=0;m<2;m++){
         const a=layers[m],c=layers[m+1];
-        garden.quad(a[i],c[i],c[j],a[j],mul(color,(m?.95:.65)+rnd()*.18));
+        garden.quad(a[i],c[i],c[j],a[j],mul(color,(m?.62:.46)+rnd()*.1));
       }
     }
-    garden.top([layers[2].map(([u,,v])=>[u,v])],y+.9*h,mul(color,1.16));
+    garden.top([layers[2].map(([u,,v])=>[u,v])],y+.83*h,mul(color,.72));
+    for(let i=0;i<44;i++){
+      const t=(i+.5)/44,a=i*2.39996+phase,e=Math.sin(Math.PI*(.1+.84*t)),l=r*(.72+.3*rnd())*Math.pow(e,.62),k=.15+.1*rnd();
+      const u=x+l*Math.cos(a),w=z+l*Math.sin(a),v=y+h*(.04+.92*t),b=a+1.2+rnd(),c=k*Math.cos(b),d=k*Math.sin(b),n=k*(.5+rnd()*.5);
+      garden.quad([u-c,v-n*.5,w-d],[u+n*Math.cos(a)*.5,v-n,w+n*Math.sin(a)*.5],[u+c,v+n*.5,w+d],[u-n*Math.cos(a)*.3,v+n,w-n*Math.sin(a)*.3],mul(color,.72+.35*t+rnd()*.3));
+    }
   }
 
   // The unexposed segments meet towers A (1–3) and B (6–7). They receive

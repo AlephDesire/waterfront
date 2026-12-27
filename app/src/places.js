@@ -1,5 +1,6 @@
 import places from '../data/places.json';
 import {nearby,isBar} from './points.js';
+import {byPlace} from './rooms.js';
 import {showMall,mallUnits} from './mall.js';
 const $=id=>document.getElementById(id);
 const mall='w542341429', M=x=>x.bid===mall;
@@ -38,7 +39,7 @@ function save(list){
  const uri=URL.createObjectURL(new Blob(['\ufeff'+table.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=uri;a.download='BW_Places_'+list.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(uri),60000)
 }
-export function createPlaces({icon,before,onMap,onWalk,canWalk}){
+export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}){
  const layer=$('places'),box=$('placeBox'),list=$('plList'),page=$('plPage'),term=$('plQuery'),kind=$('plKind'),area=$('plArea'),match=$('plMatch');
  const mobile=()=>window.matchMedia('(max-width:760px)').matches;
  let previous=null,current=null,filtered=[],savedScroll=0,mode='browse',origin=null;
@@ -48,7 +49,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
  $('plCountAll').textContent='Всего '+places.length;
  function filter(){
   const q=term.value,a=area.value,k=kind.value,r=match.value;
-  filtered=search(q,origin?.items).filter(p=>(!a||(a==='city'?!M(p):a===p.bid))&&(!k||k===p.category)&&(!r||(r==='outdoor'?!!p.terrace:r==='modeled'?p.terrace?.view!=null:r==='new'?p.added===7:r==='bars'?isBar(p):r==='maxi'?/^maxi/i.test(p.name):r==='face'?!!p.sign:r==='photo'?p.accuracy==='photo':r==='scheme'?M(p)&&mallUnits(p).length:true)));
+  filtered=search(q,origin?.items).filter(p=>(!a||(a==='city'?!M(p):a===p.bid))&&(!k||k===p.category)&&(!r||(r==='outdoor'?!!p.terrace:r==='modeled'?p.terrace?.view!=null:r==='new'?p.added===7:r==='bars'?isBar(p):r==='maxi'?/^maxi/i.test(p.name):r==='inside'?byPlace.has(p.id):r==='face'?!!p.sign:r==='photo'?p.accuracy==='photo':r==='scheme'?M(p)&&mallUnits(p).length:true)));
   $('plCount').textContent=origin?'В радиусе '+origin.radius+' м · '+filtered.length:filtered.length+' из '+places.length;
   $('plTitle').textContent=origin?'Рядом':'Каталог';
   $('plCountAll').textContent=origin?'Без магазинов внутри ТЦ':'Всего '+places.length;
@@ -79,7 +80,8 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
   const links=[call,p.website!==p.source?external(p.website,'Сайт'):null,external(p.source,p.website===p.source?'Сайт и источник':'Источник'),external(p.signPhoto,'Фото вывески'),external(p.osm,'Точка OSM'),external(p.reference,'Фото места'),external(p.locationSource!==p.source?p.locationSource:null,'Адрес')].filter(Boolean);
   const data=[['Адрес',p.address],['Этаж',p.floor!=null?p.floor+(p.floor==='0'?' · уровень улицы':''):''],['Помещение',p.unit],['Галерея',p.zone],['Вход',p.entrance]];
   const ui=document.createElement('div');ui.className='plContent';
-  let note=p.accuracy==='location'?(/^maxi/i.test(p.name)?'Расположение магазина оценено по адресу и картографии. Для вывески использован фирменный образец сети. Фото этого входа не найдено.':'Ракурс указывает на примерное расположение заведения. Положение входа не подтверждено.'):p.accuracy==='photo'?'Вид вывески сверен с фотографией. Размеры и положение на фасаде приблизительные.':p.sign?'Название и помещение взяты с плана Galerija. Наружное оформление на модели условно.':M(p)&&mallUnits(p).length?'На схеме показано примерное положение помещения.':'Указано здание. Точная дверь на карте не отмечена.';
+  let note=p.accuracy==='location'?(/^maxi/i.test(p.name)?'Расположение магазина оценено по адресу и картографии. Для вывески использован фирменный образец сети. Фото этого входа не найдено.':'Ракурс указывает на примерное расположение заведения. Положение входа не подтверждено.'):p.accuracy==='photo'?'Вид вывески сверен с фотографией. Размеры и положение на фасаде приблизительные.':p.sign?'Название и помещение взяты с плана Galerija. Наружное оформление на модели условно.':M(p)&&mallUnits(p).length?'На схеме показано примерное положение помещения.':byPlace.get(p.id)?.guess?'Источник указывает только здание. Место витрины на фасаде и её вид условные.':'Указано здание. Точная дверь на карте не отмечена.';
+  if(canEnter(p))note+=' Обстановка внутри условная.';
   const info=(p.extra||'').replace(/^Ближайший вход [^·]+( · )?/i,'').trim();
   ui.innerHTML='<div class="plStatus"><span>'+esc(categories[p.category])+'</span><span class="'+p.accuracy+'">'+label(p)+'</span></div>'+
    '<h2>'+esc(p.name)+'</h2><p class="plSub">'+esc(p.detail||'')+'</p>'+
@@ -87,6 +89,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
    (info?'<p class="plExtra">'+esc(info)+'</p>':'')+
    '<div class="plActions"><button class="primary" id="plGo">'+icon('map')+'На карте</button>'+
    (Number.isInteger(p.view)&&canWalk(p)?'<button class="secondary" id="plSign">'+icon('store')+(p.accuracy==='photo'?'К вывеске':p.accuracy==='location'?'Вид с улицы':'Фасад по плану')+'</button>':'')+
+   (canEnter(p)?'<button class="secondary" id="plInside">'+icon('door')+'Войти внутрь</button>':'')+
    (p.terrace?.view!=null&&canWalk(p)?'<button class="secondary" id="plSummer">☀ На террасу</button>':'')+'</div>'+
    (p.terrace?'<section class="plSummer"><b>Летняя терраса</b><p>'+esc(p.terrace.detail)+'</p><div>'+external(p.terrace.photo||p.terrace.source,p.terrace.photo?'Фотография':'Источник')+(p.terrace.photo&&p.terrace.source!==p.terrace.photo?external(p.terrace.source,'Источник'):'')+'</div><small>'+(p.terrace.view!=null?'Расстановка приблизительная.':'На фасаде пока не показана.')+' Наличие посадки зависит от сезона.</small></section>':'')+
    '<div class="plLinks">'+links.join('')+'</div><div class="plIndoor"></div>'+
@@ -95,6 +98,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
   if(M(p))showMall(ui.querySelector('.plIndoor'),p,places,next=>pick(next,true));
   $('plGo').onclick=()=>{hide();onMap(p)};
   if($('plSummer'))$('plSummer').onclick=()=>{hide();onWalk(p,true)};
+  if($('plInside'))$('plInside').onclick=()=>{hide();onEnter(p)};
   if($('plSign'))$('plSign').onclick=()=>{hide();onWalk(p)};
  }
  function pick(p,fromPlan=false){
@@ -123,7 +127,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
  kind.onchange=area.onchange=match.onchange=filter;$('plClear').onclick=reset;
  $('plClose').onclick=hide;$('plBack').onclick=back;$('plCsv').onclick=()=>save(filtered);
  layer.onclick=e=>{if(e.target===layer)hide()};
- $('placeInWalk').onclick=()=>{const p=seen.get(window.BW.walk.spot);if(p)show({id:p.id})};
+ $('placeInWalk').onclick=()=>{const r=window.BW.walk.within,p=r?byID.get(r.placeID):seen.get(window.BW.walk.spot);if(p)show({id:p.id})};
  document.addEventListener('keydown',e=>{
   if(layer.hidden)return;
   if(e.key==='Enter'&&e.target===term&&!e.isComposing){e.preventDefault();term.blur();pick(filtered[0])}
@@ -140,8 +144,8 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk}){
  const fromURL=()=>{const id=new URLSearchParams(location.hash.slice(1)).get('place');if(byID.has(id))show({id})};
  window.addEventListener('hashchange',fromURL);
  return {all:places,show,hide,fromURL,get active(){return !layer.hidden},search,byID,byBid,pick,get current(){return current},get filtered(){return filtered},
-  streetInfo(i){
-   const rec=seen.get(i),n=$('placeInWalk');n.hidden=!rec;n.innerHTML=rec?icon('store')+(i===rec.terrace?.view?'Терраса':rec.accuracy==='location'?'Ориентир':rec.accuracy==='photo'?'Карточка':'По плану'):''
+  streetInfo(i,room){
+   const rec=room?byID.get(room.placeID):seen.get(i),n=$('placeInWalk');n.hidden=!rec;n.innerHTML=rec?icon('store')+(room?'Карточка':i===rec.terrace?.view?'Терраса':rec.accuracy==='location'?'Ориентир':rec.accuracy==='photo'?'Карточка':'По плану'):''
   },
   point(i){return seen.get(i)},save:()=>save(filtered)}
 }

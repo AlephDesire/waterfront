@@ -4,7 +4,9 @@ import * as T from 'three';
 import {Batch,random,mul} from './geo.js';
 import atlas from '../assets/retail-interiors.jpg';
 
-import signs from '../data/storefronts.json';
+import mapped from '../data/storefronts.json';
+import infill from '../data/infill.json';
+import {signTitle} from './rooms.js';
 import logo0 from '../assets/marks/avenia.png';
 import logo1 from '../assets/marks/bottega-restaurant.png';
 import logo2 from '../assets/marks/cotto.png';
@@ -23,6 +25,9 @@ import logo14 from '../assets/marks/w-contemporary-japanese-cuisine.png';
 import logo15 from '../assets/marks/xyz.png';
 const marks={'avenia':logo0,'bottega-restaurant':logo1,'cotto':logo2,'cross':logo3,'giulia':logo4,'jelica':logo5,'kolo':logo6,'malo-ribarsko-selo':logo7,'miamaya':logo8,'miya':logo9,'momi-crazy-fish':logo10,'shangri-la-sushi':logo11,'supreme-steak-house':logo12,'tisi':logo13,'w-contemporary-japanese-cuisine':logo14,'xyz':logo15};
 const τ=Math.PI*2;
+// Distant windows use the photo atlas cell nearest to the trade.
+const photoOf={cafe:0,tea:0,fashion:1,shoes:1,sport:1,gifts:1,books:1,toys:1,restaurant:2,bar:2,wine:2,jewelry:3,optics:3,pharmacy:3,tech:3,bakery:4,market:4,flowers:4};
+const light=c=>.3*(c>>16)+.59*(c>>8&255)+.11*(c&255)>165;
 let pending=Promise.resolve();
 export function readyRetail(){return pending}
 const styles=new WeakMap();
@@ -30,11 +35,13 @@ const styles=new WeakMap();
 // Each façade panel has a link to a named tenant in data/storefronts.json.
 // Rows tagged "plan" use a confirmed unit and its mark from Galerija's
 // directory. The physical arrangement is an approximation, not a survey.
-const distinct=[...new Map(signs.filter(s=>!s.embedded).map(s=>[s.key,s])).values()];
+const signs=[...mapped,...infill.fronts];
+const distinct=[...new Map(mapped.filter(s=>!s.embedded).map(s=>[s.key,s])).values()];
 // UV and drawing share one virtual grid. Above 80 tenants the work canvas
 // stays within 4096 px and rows are downsampled during drawing.
 const atlasH=2**Math.ceil(Math.log2(Math.max(2048,Math.ceil(distinct.length/4)*196)));
 function getUV(rec){
+ if(rec.key.startsWith('in-'))return infillUV(rec);
  const k=distinct.findIndex(a=>a.key===rec.key);
  const slot=k>>2,y=1-slot*196/atlasH,uv=[(k%4+.005)/4,y-194/atlasH,(k%4+.995)/4,y-194/atlasH,(k%4+.995)/4,y-2/atlasH,(k%4+.005)/4,y-2/atlasH];
  return uv
@@ -155,6 +162,32 @@ function labels(){
  })).then(()=>{t.needsUpdate=true});
  return {t,ready}
 }
+// Fronts whose place on the façade is a guess get plain lettering in the
+// building's own palette. They never borrow a company's logo.
+const words=[...new Map(infill.fronts.map(s=>[signTitle(s)+s.font,s])).values()];
+const wordRows=Math.ceil(words.length/4);
+function infillUV(rec){
+ const k=words.findIndex(s=>signTitle(s)===signTitle(rec)&&s.font===rec.font),x=k%4,y=k>>2;
+ const u=(x+.005)/4,U=(x+.995)/4,v=1-(y+.98)/wordRows,V=1-(y+.02)/wordRows;
+ return [u,v,U,v,U,V,u,V]
+}
+function wordmarks(){
+ const c=document.createElement('canvas'),p=c.getContext('2d');c.width=2560;c.height=wordRows*122;
+ words.forEach((s,i)=>{
+  const x=(i%4+.5)*640,y=(Math.floor(i/4)+.5)*122,name=signTitle(s);
+  const [weight,...family]=s.font.split(' ');
+  p.textAlign='center';p.textBaseline='middle';p.fillStyle='#fff';
+  const put=(t,size,Y,w=604)=>{p.font=weight+' '+size+'px '+family.join(' ');p.letterSpacing=t.length<14?'4px':'0px';p.fillText(t,x,y+Y,w)};
+  if(name.length<=20)put(name,74,3);
+  else{
+   const parts=name.split(' '),half=name.length/2;let a='';
+   while(parts.length>1&&a.length+parts[0].length/2<half)a+=parts.shift()+' ';
+   put(a.trim(),52,-28);put(parts.join(' '),46,29)
+  }
+ });
+ const t=new T.CanvasTexture(c);t.name='Conditional fronts • lettering';t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+ return t
+}
 function panels(n,m,id,pad=.006,flip=false){
  const u=(id%n+pad)/n,U=(id%n+1-pad)/n,v=1-(Math.floor(id/n)+1-pad)/m,V=1-(Math.floor(id/n)+pad)/m;
  return flip?[U,v,u,v,u,V,U,V]:[u,v,U,v,U,V,u,V]
@@ -200,20 +233,22 @@ export function createRetail(D){
  };
  mats[1].customProgramCacheKey=()=> 'BW arcade glass';
  mats.push(mat('Location • chain branding without facade photo',{map:type,emissiveMap:type,alphaTest:.21,emissive:0xfffdfb,emissiveIntensity:.39,roughness:.36}));
+ const type2=wordmarks();
+ mats.push(mat('Conditional fronts • lettering',{map:type2,emissiveMap:type2,alphaTest:.23,emissive:0xfffaf0,emissiveIntensity:.44,roughness:.4}));
  const children=[];
  styles.set(root,{mats,children});
 
- let id,B,W,F,L,M,Addr;
- function section(key){
+ let id,extra=false,B,W,F,L,M,Addr,I;
+ function section(key,guess=false){
   if(id){
-   const group=new T.Group();group.name='Galleries • '+id;
-   for(const [i,b] of [B,W,F,L,M,Addr].entries()){
+   const group=new T.Group();group.name=(extra?'Conditional fronts • ':'Galleries • ')+id;group.userData={bid:id,guess:extra};
+   for(const [i,b] of [B,W,F,L,M,Addr,I].entries()){
     if(!b.i.length)continue;
     const o=b.mesh(mats[i],mats[i].name);o.castShadow=i===0;group.add(o)
    }
    if(group.children.length){root.add(group);children.push([group,id])}
   }
-  id=key;[B,W,F,L,M,Addr]=mats.map(()=>new Batch())
+  id=key;extra=guess;[B,W,F,L,M,Addr,I]=mats.map(()=>new Batch())
  }
  // u runs to the right as a visitor looks at the window, v points out.
  function line(a,b){
@@ -224,7 +259,7 @@ export function createRetail(D){
   const plate=(m,u,v,y,w,h,col,uv)=>m.quad(p(u-w/2,v,y),p(u+w/2,v,y),p(u+w/2,v,y+h),p(u-w/2,v,y+h),col,uv);
   const iron=0x30332e,brass=0xc59b63;
   function shop(start,end,k,depth=.34,height=4.7,shade=false,low=0){
-   const rec=signs[k],market=rec.key.startsWith('mx-'),tile=market?4:rec.tile,base=parseInt(rec.color,16);
+   const rec=signs[k],market=rec.key.startsWith('mx-'),guess=rec.key.startsWith('in-'),tile=market?4:rec.tile>=0?rec.tile:photoOf[rec.kind]??5,base=parseInt(rec.color,16);
    const w=end-start,u=(start+end)*.5,h=height-low;
    const panel=rec.markURL?1.19:Math.min(.96,h*.226),lintel=height-panel;
    const n=market?2:Math.max(1,Math.round(w/((lintel-low)*1.61))),bay=w/n;
@@ -235,11 +270,11 @@ export function createRetail(D){
     const tileId=market?4:j%3===0?tile:(tile===0?4:tile===2?5:tile===4?0:tile);
     if(tile>=0)plate(W,mid,depth,sill,bay,lintel-sill,market?0x9dabbd:mul(0xffffff,.79+rnd()*.21),panels(2,3,tileId,.012,j%2));
     else box(mid,depth,sill,bay,.05,lintel-sill,rec.key==='kadena'?0x1e2b51:0x365466);
-    const cols=market?3:Math.max(3,Math.round(bay/1.76));
+    const cols=guess?2:market?3:Math.max(3,Math.round(bay/1.76));
     for(let i=0;i<cols;i++){
      const x=left+bay*i/cols;
      box(x,depth+.135,low,i===0?.139:.055,.29,lintel-low,iron);
-     box(x,edge+.021,sill,.023,.022,lintel-sill,brass)
+     if(!guess)box(x,edge+.021,sill,.023,.022,lintel-sill,brass)
     }
    }
    box(end,depth+.135,low,.14,.29,lintel-low,iron);
@@ -258,7 +293,7 @@ export function createRetail(D){
     }
     const fruit=[0x7d913b,0xefaf29,0xb24925,0x839246,0xec6f21,0xc5ac5c];
     for(let j=0;j<3;j++){
-     const x=u+(j-1)*.596,z=depth+.127;
+     const x=u-Math.max(2.1,w*.26)+(j-1)*.596,z=depth+.127;
      box(x,z,.158,.58,.21,.581,0x624b37);
      for(let k=0;k<5;k++)box(x,z+.11,.205+.101*k,.576,.035,.077,0xa27d56);
      for(let k=0;k<8;k++)box(x-.24+.067*k,z+.028,.73,.067,.135,.077+.05*Math.sin(1.71*k)**2,fruit[j*2+k%2]);
@@ -285,7 +320,7 @@ export function createRetail(D){
    }else if(rec.key==='kakadu'){
     plate(F,u,depth+.425,lintel+panel*.027,nameWidth,panel*.946,0xffffff,uv);
     box(u,4,2.715,w-.55,.228,.516,0x282728);plate(F,u,4.124,2.749,3.12,.451,0xffffff,uv)
-   }else plate(rec.accuracy==='photo'?F:rec.accuracy==='location'?Addr:M,u,depth+.425,lintel+panel*.027,nameWidth,panel*.946,0xffffff,uv);
+   }else plate(guess?I:rec.accuracy==='photo'?F:rec.accuracy==='location'?Addr:M,u,depth+.425,lintel+panel*.027,nameWidth,panel*.946,guess&&light(base)?0x2a2723:0xffffff,uv);
    box(u,depth+.187,height-.032,w+.21,.6,.052,iron);
    for(let j=0;j<2;j++){
     const x=u+(j-.5)*.24;
@@ -341,16 +376,20 @@ export function createRetail(D){
  // Build only the storefronts for which we have a façade or unit record.
  // Legible marks from floor plans are on a separate, optional mesh.
  for(const bid of new Set(signs.map(s=>s.bid))){
-  section(bid);
+  for(const guess of [false,true]){
+  section(bid,guess);
   for(const [i,s] of signs.entries()){
-   if(s.bid!==bid||s.embedded)continue;
+   if(s.bid!==bid||s.embedded||guess!==s.key.startsWith('in-'))continue;
    g=line(s.fromXZ,s.toXZ);
    if(s.bottom){
     const mid=g.len/2, span=s.height-s.bottom;
     g.box(mid,s.depth+.1,s.bottom,g.len,.47,span,parseInt(s.color,16));
     g.plate(F,mid,s.depth+.39,s.bottom+.07,g.len-.12,span-.14,0xffffff,getUV(s))
-   }else g.shop(0,g.len,i,s.depth,s.height,s.shade);
-
+   }else{
+    g.shop(0,g.len,i,s.depth,s.height,s.shade);
+    if(guess&&i%3===0&&!s.located)for(const x of [.42,g.len-.42])g.plant(x,s.depth+.72)
+   }
+  }
   }
  }
  // Bell-shaped northern ballroom and river lounge. The limestone fins
@@ -398,11 +437,11 @@ export function setRetailLight(group,dusk){
  const state=styles.get(group);if(!state)return;
  const m=state.mats;
  m[1].emissiveIntensity=dusk?1.13:.30;
- m[4].emissiveIntensity=m[2].emissiveIntensity=dusk?1.36:.44;
+ m[6].emissiveIntensity=m[4].emissiveIntensity=m[2].emissiveIntensity=dusk?1.36:.44;
  m[3].emissiveIntensity=dusk?2.45:.33;
 }
-export function updateRetail(group,district,allowPlans=group.userData.planMarks??false,summer=group.userData.summer??true,brands=group.userData.brands??true){
- Object.assign(group.userData,{planMarks:allowPlans,summer,brands});
+export function updateRetail(group,district,allowPlans=group.userData.planMarks??false,summer=group.userData.summer??true,brands=group.userData.brands??true,infill=group.userData.infill??true){
+ Object.assign(group.userData,{planMarks:allowPlans,summer,brands,infill});
  const collection=group.getObjectByName('Summer terraces');
  if(collection){
   collection.visible=summer;
@@ -410,7 +449,7 @@ export function updateRetail(group,district,allowPlans=group.userData.planMarks?
  }
  const state=styles.get(group);if(!state)return;
  for(const [child,id] of state.children){
-  child.visible=!district.models.get(id)?.override;
+  child.visible=!district.models.get(id)?.override&&(infill||!child.userData.guess);
   for(const obj of child.children)if(obj.material===state.mats[4])obj.visible=allowPlans;else if(obj.material===state.mats[5])obj.visible=brands
  }
 }

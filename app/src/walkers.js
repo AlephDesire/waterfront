@@ -24,7 +24,7 @@ const looks=[
  [0xdec99d,0x272c39,0x211c19,0x84533b,0x47474a,'b',1.023,.94],
  [0x9f6b70,0x293848,0x56493a,0xe4b28e,0xebdfcc,'flp',.963,1.08]
 ];
-function character([shirt,trouser,hair,skin,shoe,flags],detail){
+export function character([shirt,trouser,hair,skin,shoe,flags],detail){
  const f=flags.includes('f'),long=flags.includes('l'),shorts=flags.includes('s'),rx=f?.905:1;
  const P=[],C=[],I=[],J=[],A=[],color=new T.Color(),scale=(c,k)=>color.set(c).multiplyScalar(k).getHex();
  // Swept profile rows [height, half width, depth radius, forward, lateral, occlusion].
@@ -203,9 +203,9 @@ function population(D){
 const world=new T.Matrix4(),local=new T.Matrix4(),chest=new T.Matrix4(),euler=new T.Euler();
 const joint=new T.Vector3(),v=new T.Vector3();
 function pose(data,row,p,time,vel){
- const scale=p.size,sit=!!p.seat,phase=(p.phase+time*vel/(p.stride*scale))%1;
- const t=TAU*phase,wave=cos(t),sway=sin(t),breath=time*2.35+p.head;
- const lift=sit?.536/scale:.917-.021*cos(2*t-.13);
+ const scale=p.size,sit=!!p.seat,still=!!p.still,phase=(p.phase+time*vel/(p.stride*scale))%1;
+ const t=TAU*phase,wave=still?0:cos(t),sway=still?0:sin(t),breath=time*2.35+p.head;
+ const lift=sit?.536/scale:still?.98:.917-.021*cos(2*t-.13);
  const cx=sit?0:.025*sway,twist=sit?.061*sin(breath*.33):-.112*wave;
  function matrix(n,m){
   const a=m.elements;
@@ -239,6 +239,10 @@ function pose(data,row,p,time,vel){
    part(k+4,hipX,ankle,.492,0,.108*side);
    continue
   }
+  if(still){
+   part(k+2,hipX,lift,0,-.03);part(k+3,hipX,lift-.445,.013,.03);part(k+4,hipX,.096,0,0,.13*side);
+   continue
+  }
   // Two-link inverse kinematics. During the support phase the ankle travels
   // back at the ground speed. The rear heel peels off before the knee lifts.
   const u=(phase+(side<0?.5:0))%1;
@@ -255,6 +259,23 @@ function pose(data,row,p,time,vel){
   part(k+3,hipX,by,bz,atan2(bz-z,by-y));
   part(k+4,hipX,y,z,tilt,.077*side)
  }
+}
+// A motionless figure baked into plain arrays, for staff and guests indoors.
+export function figure(look,{seat=false,turn=0}={}){
+ const g=character(look,true),data=new Float32Array(nJoints*12);
+ const variant=look[5].includes('f')?1:0;
+ pose(data,0,{size:1,seat,still:!seat,variant,phase:0,stride:1,head:turn},turn,0);
+ const p=g.attributes.position.array,n=g.attributes.normal.array,j=g.attributes.bodyPart.array;
+ const P=new Float32Array(p.length),N=new Float32Array(p.length);
+ for(let i=0;i<j.length;i++){
+  const o=j[i]*12,k=i*3;
+  for(let a=0;a<3;a++){
+   const m=o+a*4;
+   P[k+a]=data[m]*p[k]+data[m+1]*p[k+1]+data[m+2]*p[k+2]+data[m+3];
+   N[k+a]=data[m]*n[k]+data[m+1]*n[k+1]+data[m+2]*n[k+2]
+  }
+ }
+ return {P,N,C:g.attributes.color.array,I:g.index.array}
 }
 function fabric(texture){
  const m=new T.MeshStandardMaterial({roughness:.8,vertexColors:true});

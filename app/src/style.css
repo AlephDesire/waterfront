@@ -138,7 +138,8 @@ body.walking .ui,body.walking #labels{display:none!important}
 #photo .primary{padding:11px 9px}#rail .photoButton{border-radius:50%}
 #photoWalk{position:absolute;right:0;top:51px;color:var(--forest)}
 #tour [data-key=street]{background:#e0ede4;color:#1c523a}
-.isSpot #motion,.isSpot #travel{display:none!important}.isSpot #walkBar{display:block;padding:7px 10px}.isSpot #walkBar label{text-align:center}.isSpot #walkBar{max-width:304px;margin:auto}
+.isSpot #travel,.isSpot #goPlay,.isSpot #speed,.isSpot #direct{display:none!important}.isSpot #walkBar{padding:7px 10px;grid-template-columns:1fr auto;max-width:430px;margin:auto}.isSpot #walkBar label{text-align:center;min-width:0}.isSpot #stopName{overflow:hidden;text-overflow:ellipsis}
+#door{pointer-events:all;display:flex;align-items:center;gap:9px;margin:0 auto 10px;max-width:100%;padding:12px 20px 12px 15px;border-radius:24px;border:0;background:#dfad63;color:#1b2b29;font-size:15px;box-shadow:0 5px 20px #0005}#door[hidden]{display:none}#door b{font-weight:680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#door.leaving{background:#fff}#door span{display:flex}#tour [data-key=shops]{background:#f6e6c8;color:#6b4714}
 .isSpot #walkBar #stopper button{width:42px}
 #layers{overflow:auto;scrollbar-width:thin}
 @media(min-width:761px) and (max-width:1290px){#tour button{padding:10px 7px;font-size:12px}}

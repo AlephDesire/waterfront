@@ -140,11 +140,11 @@ export function summerTerraces(){
    box(1.09,7.015,1.02,.52,.057,.61,metal);
    box(1.09,7.05,1.065,.441,.017,.527,0xf5eddb)
   }else{
-   if(s.awning)awning(0,span,2.81,2.83,3.07,s.awning);
+   if(s.awning)awning(0,span,1.95,2.36,2.74,s.awning);
    if(s.pergola){
-    for(const u of [-1,1])box(u*span*.485,depth+.53,0,.099,.098,2.76,metal);
-    box(0,depth+.53,2.76,span,.14,.12,metal);
-    for(let t=-span*.5;t<span*.5;t+=.25)box(t,(depth+1.03)*.5,2.88,.085,depth+.14,.105,s.pergola);
+    for(const u of [-1,1])box(u*span*.485,depth+.53,0,.099,.098,2.31,metal);
+    box(0,depth+.53,2.31,span,.14,.12,metal);
+    for(let t=-span*.5;t<span*.5;t+=.25)box(t,(depth+1.03)*.5,2.43,.085,depth+.14,.105,s.pergola);
    }
    for(let i=0;i<N;i++){
     const x=(i-(N-1)*.5)*step+(s.shift||0);

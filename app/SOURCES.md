@@ -1,4 +1,4 @@
-# Belgrade Waterfront · 7.0 · Источники и точность
+# Belgrade Waterfront · 7.1 · Источники и точность
 
 **Картография © OpenStreetMap contributors.** Данные OpenStreetMap и включённые производные геоданные предоставлены на условиях [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Сведения об авторстве и лицензии](https://www.openstreetmap.org/copyright). При публикации карты сохраняйте видимую атрибуцию и ссылку на лицензию. При распространении производной базы данных учитывайте условия ODbL о распространении на тех же условиях. Встроенный HTML содержит атрибуцию. В отдельный интерфейс с GLB её нужно добавить самостоятельно.
 
@@ -23,13 +23,19 @@
 - Вид набережной у Galerija сверен по материалам [Cotto](https://www.cotto.rs/gallery/cotto_restaurant_2.jpg), [Union Drvo Adria для Cross](https://www.uniondrvoadria.com/fileadmin/user_upload/reference/restoran-cross-waterfront/Cross_basta_2.jpg), [Galerija для KFC и TISI](https://bg-gallery.s3.amazonaws.com/django-summernote/2025-04-16/96a8d237-1f18-48c5-abd1-04c800a29a67.jpeg) и [снимку Stella Production для Mondo с McDonald’s и Walter](https://static2.mondo.rs/Picture/1303777/jpeg/Restorani-u-Galeriji-s-pogledom-na-reku.-Foto-Stella-Production.jpg?ts=2023-09-15T12%3A33%3A28).
 - Для второй линии среди источников есть фотографии [пекарни Lulu](https://www.belgradewaterfront.com/static/uploads/2023/08/LULU-u-Beogradu-na-vodi-2.jpg), [Banca Intesa](https://www.belgradewaterfront.com/static/uploads/Banca-Intesa-Beograd-na-vodi-1536x1024-1.jpg) и [SLOJ](https://www.belgradewaterfront.com/static/uploads/2025/11/sloj-bistro-and-bakery-u-bw-aurora.jpg.jpg). У отеля [The St. Regis Belgrade](https://www.marriott.com/en-us/hotels/begxr-the-st-regis-belgrade/photos/) область нажатия совмещена с буквами на модели Kula.
 
-Ещё для 9 мест в Galerija подтверждена связь с помещением, но фотографий наружной надписи для сверки нет. Их показывает отдельный слой **«Бренды по плану ТЦ»**, выключенный при первом запуске. Эта привязка не подтверждает наличие наружной рекламы.
+Ещё для 9 мест в Galerija подтверждена связь с помещением, но фотографий наружной надписи для сверки нет. Их показывает отдельный слой **«Бренды по плану ТЦ»**, включённый при первом запуске. Эта привязка не подтверждает наличие наружной рекламы.
 
 Для 14 объектов с `accuracy: "location"` известна привязка заведения, но нет снимка, подтверждающего вид вывески именно на этом фасаде. Для девяти из них надписи не создавались. Для пяти магазинов слой **«Оформление Maxi по образцу»** показывает условные знаки сети. Адреса приведены в справочнике Maxi для магазинов [686](https://www.maxi.rs/storedetails/prodavnica-686), [696](https://www.maxi.rs/storedetails/prodavnica-696), [744](https://www.maxi.rs/storedetails/maxi-744), [745](https://www.maxi.rs/storedetails/prodavnica-745) и [632](https://www.maxi.rs/storedetails/prodavnica-632). У шестого магазина, в BW Quartet 2, вход виден на [фотографии Belgrade Waterfront](https://www.belgradewaterfront.com/static/uploads/2026/03/Maxi-BW-Quartet-2-Ulaz.webp). Для [седьмого магазина в Galerija](https://www.galerijabelgrade.com/sr/shop/maxi) используется схема ТЦ.
 
 В [data/storefronts.json](data/storefronts.json) поля `source`, `photo` и `markURL` указывают соответственно на карточку, фотографию и файл фирменного знака, когда они доступны. В `assets/marks/` находится графика из каталога Galerija. В `src/retail.js` часть знаков масштабируется и перекрашивается для модели, другие надписи рисуются программно. Фотографии фасадов в комплект не включены.
 
 Названия и логотипы используются для идентификации заведений. Права на них принадлежат соответствующим правообладателям. Проект не предоставляет отдельной лицензии на знаки брендов, материалы Galerija и сторонние фотографии. При использовании в других проектах проверяйте условия правообладателей. Условия CC0, указанные ниже для неба и покрытий, относятся только к этим ресурсам.
+
+### Условные витрины и интерьеры
+
+Файл [data/infill.json](data/infill.json) создаёт `node app/tools/infill.mjs`. Источники для 113 заведений каталога называют только здание, поэтому место двери, ширина витрины, цвет и шрифт вывески на фасаде выбраны автоматически. Ещё 111 помещений с простыми сербскими надписями («Пекара», «Књижара» и подобными) заполняют пустые первые этажи и не обозначают реальных арендаторов. Обе группы показывает слой **«Условные витрины»**.
+
+Обстановка всех 275 помещений, в которые можно войти, создана в коде по типу заведения. Она не воспроизводит настоящие планировки, товары, цены или персонал. Для Pro Point Estetik свободного участка фасада не нашлось, место есть только в каталоге.
 
 ### Летние террасы и Savski park
 

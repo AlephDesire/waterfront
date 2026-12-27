@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Belgrade Waterfront · 7.0</title>
+<title>Belgrade Waterfront · 7.1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='12' fill='%23115653'/%3E%3Cpath d='M12 31V15l7-4v20M22 31V8l8 5v18' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head><body>
 <div id="view"></div><div id="pins"></div><div id="labels"></div>
@@ -51,6 +52,7 @@
  <button class="panel icon photoButton" id="photoWalk" data-icon="camera" title="Свет и камера" aria-label="Свет и камера"></button>
  </div>
  <div id="walkFoot">
+  <button id="door" hidden><span data-icon="door"></span><b></b></button>
   <div id="walkHint">Потяните за вид, чтобы осмотреться. Удерживайте стрелку для движения.</div>
   <div class="panel" id="walkBar">
    <div id="stopper"><button data-icon="prev" id="stopPrev" aria-label="Предыдущий вид"></button><label><small id="distance"></small><span id="stopName"></span><select id="walkStop" aria-label="Точки обзора"></select></label><button data-icon="next" id="stopNext" aria-label="Следующий вид"></button></div>
@@ -115,7 +117,7 @@
     <label class="plSearch"><span data-icon="search"></span><input id="plQuery" type="search" placeholder="Название, адрес или услуга" autocomplete="off" aria-label="Поиск по каталогу"></label>
     <div class="plPair"><select id="plKind" aria-label="Категория"><option value="">Все категории</option></select>
     <select id="plArea" aria-label="Место"><option value="">Весь район</option><option value="city">Вне Galerija</option><option value="w542341429">Galerija</option></select></div>
-    <select id="plMatch" aria-label="Точность привязки"><option value="">Все места</option><option value="outdoor">Есть летняя терраса</option><option value="modeled">Терраса в 3D</option><option value="bars">Бары и пабы</option><option value="maxi">Maxi и Maxi Go</option><option value="new">Добавлены в v7</option><option value="photo">Есть фото вывески</option><option value="face">Фасад в 3D</option><option value="scheme">Есть на поэтажном плане</option></select>
+    <select id="plMatch" aria-label="Точность привязки"><option value="">Все места</option><option value="inside">Можно зайти внутрь</option><option value="outdoor">Есть летняя терраса</option><option value="modeled">Терраса в 3D</option><option value="bars">Бары и пабы</option><option value="maxi">Maxi и Maxi Go</option><option value="new">Добавлены в v7</option><option value="photo">Есть фото вывески</option><option value="face">Фасад в 3D</option><option value="scheme">Есть на поэтажном плане</option></select>
     <div class="plSummary"><span id="plCount" aria-live="polite"></span><button id="plClear" hidden>Сбросить</button></div>
    </div>
    <div id="plList"></div>
@@ -141,7 +143,9 @@
  <h3>Управление</h3><p>Тяните карту одним пальцем или мышью. Два пальца меняют масштаб и поворачивают камеру. На компьютере для поворота и наклона удерживайте правую кнопку или Shift. Нажмите на дом, чтобы открыть его карточку.</p>
  <p>В «Ракурсах» нажмите на миниатюру, чтобы открыть место в 3D с тем же освещением. На вертикальном экране угол обзора шире. Миниатюры показывают исходную сцену, даже если вы заменили часть зданий.</p>
  <p>Значок камеры открывает настройки «День», «Закат» и «Вечер». Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
- <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру, выберите другой ракурс из списка или стрелками. Планировки интерьеров условны. Движение транспорта и людей смоделировано.</p>
+ <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру или выберите другой ракурс из списка. Стрелки вверх и вниз, клавиши W, A, S, D и кнопки внизу экрана включают свободную ходьбу. Пробел и Page Up открывают следующий ракурс.</p>
+ <p>Когда вы смотрите на дверь магазина или кафе, внизу появляется кнопка «Войти». Клавиша E делает то же самое. Внутри можно ходить, выход — та же кнопка. Все такие места собраны в меню «Внутрь». Обстановка и товары условны.</p>
+ <p>Если источник указывает только здание, витрина заведения стоит на фасаде условно. Магазины с простыми надписями вроде «Пекара» или «Књижара» добавлены для заполнения первых этажей и не обозначают реальных арендаторов. Всё это отключает слой «Условные витрины». Движение транспорта и людей смоделировано.</p>
  <p>«Прогулка» открывает два маршрута. Потяните за вид, чтобы осмотреться. Удерживайте стрелки или W и S для движения вдоль маршрута. Клавиши A и D позволяют сместиться в сторону. Кнопка ▶ и пробел запускают и останавливают движение. Внизу можно выбрать точку обзора и скорость. Esc возвращает на карту.</p>
  <p>Маршруты служат для обзора модели. Дальний фон, освещение, интерьеры, мебель и транспорт условны. Данные не предназначены для навигации.</p>
  <p>В меню «Дворы» есть четыре вида на общие сады и площадки. В режиме «Фасады» доступны 13 домов. Выберите линию внизу экрана, затем дом по названию. Потяните за модель, чтобы повернуть её. Сдвиньте вид двумя пальцами или перетащите с зажатой клавишей Shift.</p>
@@ -154,7 +158,7 @@
  <button class="secondary" style="margin-top:7px" id="exportFirst">Скачать первую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportSecond">Скачать вторую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportQuay">Скачать набережную GLB</button>
- <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 6.0 · Three.js r170.</p>
+ <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.1 · Three.js r170.</p>
 </div></div>
 <input hidden id="file" type="file" accept=".glb">
 <div id="loading"><strong>Belgrade Waterfront</strong><small>© OpenStreetMap contributors · ODbL</small><span>Загружаю карту…</span></div>

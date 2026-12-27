@@ -20,7 +20,15 @@ export function secondGardens(D){
  }
  function shrub(x,z,y,r,h,clr){
   const A=ring(x,z,r*.58,6),C=ring(x,z,r,6,.22),E=ring(x,z,r*.65,6,.42);
-  join(A,C,y,y+.53*h,mul(clr,.82));join(C,E,y+.53*h,y+h,clr);B.top([E],y+h,mul(clr,1.14))
+  if(r<.8){join(A,C,y,y+.53*h,mul(clr,.82));join(C,E,y+.53*h,y+h,clr);B.top([E],y+h,mul(clr,1.14));return}
+  // Larger crowns get a loose shell of leaves around a darker core.
+  const k=ring(x,z,r*.46,6),l=ring(x,z,r*.8,6,.22),m=ring(x,z,r*.5,6,.42);
+  join(k,l,y+.05*h,y+.5*h,mul(clr,.5));join(l,m,y+.5*h,y+.9*h,mul(clr,.62));B.top([m],y+.9*h,mul(clr,.7));
+  for(let i=0;i<64;i++){
+   const t=(i+.5)/64,a=i*2.39996+x,j=Math.abs(Math.sin(i*12.9898+z)*43758.5453)%1,d=r*(.76+.28*j)*Math.pow(Math.sin(Math.PI*(.1+.84*t)),.62);
+   const u=x+d*Math.cos(a),w=z+d*Math.sin(a),v=y+h*(.03+.95*t),q=r*(.2+.12*j),b=a+1.2+j,e=q*Math.cos(b),f=q*Math.sin(b),n=q*(.5+.5*j);
+   B.quad([u-e,v-n*.5,w-f],[u+n*Math.cos(a)*.5,v-n,w+n*Math.sin(a)*.5],[u+e,v+n*.5,w+f],[u-n*Math.cos(a)*.3,v+n,w-n*Math.sin(a)*.3],mul(clr,.72+.35*t+.28*j))
+  }
  }
  function tree(x,z,y=0,pot=false,tall=false){
   if(pot){
