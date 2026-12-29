@@ -59,3 +59,4 @@ for(const [id,title,kind,index,light] of scenes){
  assert.equal(read('assets/previews/'+id+'.jpg').readUInt16BE(0),0xffd8)
 }
 console.log(spots.length,'additional cameras,',scenes.length,'gallery views');
+await import('./routes.mjs');

@@ -40,7 +40,7 @@ function save(list){
  const uri=URL.createObjectURL(new Blob(['\ufeff'+table.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=uri;a.download='BW_Places_'+list.length+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(uri),60000)
 }
-export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}){
+export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter,onGuide}){
  const layer=$('places'),box=$('placeBox'),list=$('plList'),page=$('plPage'),term=$('plQuery'),kind=$('plKind'),area=$('plArea'),match=$('plMatch');
  const mobile=()=>window.matchMedia('(max-width:760px)').matches;
  let previous=null,current=null,filtered=[],savedScroll=0,mode='browse',origin=null;
@@ -90,6 +90,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}
    (info?'<p class="plExtra">'+esc(info)+'</p>':'')+
    '<div class="plActions"><button class="primary" id="plGo">'+icon('map')+'На карте</button>'+
    (Number.isInteger(p.view)&&canWalk(p)?'<button class="secondary" id="plSign">'+icon('store')+(p.accuracy==='photo'?'К вывеске':p.accuracy==='location'?'Вид с улицы':'Фасад по плану')+'</button>':'')+
+   (canWalk(p)?'<button class="secondary" id="plGuide">'+icon('route')+'Провести до двери</button>':'')+
    (canEnter(p)?'<button class="secondary" id="plInside">'+icon('door')+(inMall.has(p.id)&&!inMall.get(p.id).room?'Показать в ТЦ':'Войти внутрь')+'</button>':'')+
    (p.terrace?.view!=null&&canWalk(p)?'<button class="secondary" id="plSummer">☀ На террасу</button>':'')+'</div>'+
    (p.terrace?'<section class="plSummer"><b>Летняя терраса</b><p>'+esc(p.terrace.detail)+'</p><div>'+external(p.terrace.photo||p.terrace.source,p.terrace.photo?'Фотография':'Источник')+(p.terrace.photo&&p.terrace.source!==p.terrace.photo?external(p.terrace.source,'Источник'):'')+'</div><small>'+(p.terrace.view!=null?'Расстановка приблизительная.':'На фасаде пока не показана.')+' Наличие посадки зависит от сезона.</small></section>':'')+
@@ -99,6 +100,7 @@ export function createPlaces({icon,before,onMap,onWalk,canWalk,onEnter,canEnter}
   if(M(p))showMall(ui.querySelector('.plIndoor'),p,places,next=>pick(next,true));
   $('plGo').onclick=()=>{hide();onMap(p)};
   if($('plSummer'))$('plSummer').onclick=()=>{hide();onWalk(p,true)};
+  if($('plGuide'))$('plGuide').onclick=()=>{hide();onGuide(p)};
   if($('plInside'))$('plInside').onclick=()=>{hide();onEnter(p)};
   if($('plSign'))$('plSign').onclick=()=>{hide();onWalk(p)};
  }

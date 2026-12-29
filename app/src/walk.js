@@ -30,6 +30,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
  // Free walking starts from any street viewpoint. glide is a list of points to pass on the way through a door.
  // hall: the visitor is in the mall, and mall takes over the ground rules.
  let hall=false,after=null,fading=0,veiled=false;const ground=()=>hall?mall:stores;
+ let pilot=null,turned=0;
  let free=null,glide=null,aimAt=null,offer=null,within=null,lens=65;
  const stopped=matchMedia('(prefers-reduced-motion: reduce)');
  const hideHint=()=>$('walkHint').style.opacity='0';
@@ -199,8 +200,16 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   glide=[toWorld(r,r.mid,r.depth-1.1),toWorld(r,r.mid,r.depth+3.1)];aimAt=Math.atan2(-r.s,r.c);invalidate()
  }
  function doorway(){if(within)leaveRoom();else if(offer?.gate)hall?leaveMall(offer):enterMall(offer);else if(offer?.lift)ride(offer);else if(offer)visitRoom(offer)}
+ // Stand on the pavement at (x, z) and look towards (X, Z).
+ function stand(x,z,X,Z){
+  if(!active)open(0,'street');else if(hall)quit();
+  if(spot<0||boat)choose('street',0,true);
+  play(false);glide=after=null;aimAt=null;within=null;[x,z]=stores.nearestFree(x,z);
+  free={x,z,y:1.6};yaw=Math.atan2(X-x,Z-z);pitch=.03;manual=true;zoom=1;lens=65;anchor=null;hideHint();labels();invalidate()
+ }
+ function face(X,Z){if(free){aimAt=Math.atan2(X-free.x,Z-free.z);invalidate()}}
  const turnTo=(goal,k)=>{yaw+=Math.atan2(Math.sin(goal-yaw),Math.cos(goal-yaw))*k};
- function wander(dt,ahead,side){
+ function wander(dt,ahead,side,lead){
   const land=ground();
   if(hall&&mall.riding){
    const before=mall.level;mall.carry(free,dt,ahead);free.y=mall.height()+1.6;if(mall.level!==before)labels();return true
@@ -218,6 +227,10 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
     while(glide.length&&left>0){const [X,Z]=glide[0],l=Math.hypot(X-free.x,Z-free.z);if(l<=left+.01){free.x=X;free.z=Z;left-=l;glide.shift()}else{free.x+=(X-free.x)*left/l;free.z+=(Z-free.z)*left/l;left=0}}
     if(!glide.length){glide=null;const f=after;after=null;f?.()}
    }
+  }else if(lead){
+   // Led along a route. The visitor may look around meanwhile.
+   aimAt=null;preset=-1;[free.x,free.z]=land.step(free.x,free.z,lead.x*lead.speed*dt,lead.z*lead.speed*dt);
+   if(lead.yaw!==null&&!drag&&performance.now()-turned>1800){turnTo(lead.yaw,Math.min(1,dt*2.4));pitch+=(.02-pitch)*Math.min(1,dt*1.2)}
   }else if(!glide&&aimAt!==null&&!drag&&Math.abs(Math.atan2(Math.sin(aimAt-yaw),Math.cos(aimAt-yaw)))>.01&&!ahead&&!side)turnTo(aimAt,stopped.matches?1:Math.min(1,dt*5));
   else aimAt=null;
   if(ahead||side){
@@ -226,7 +239,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   }
   const r=land.roomAt(free.x,free.z);if(r!==within){within=r;labels();changed()}
   free.y+=((hall?mall.height()+1.6:within?1.73:1.6)-free.y)*(1-Math.exp(-dt*6));lens+=(65-lens)*(1-Math.exp(-dt*4));
-  return !!(glide||aimAt!==null||Math.abs(lens-65)>.1)
+  return !!(lead||glide||aimAt!==null||Math.abs(lens-65)>.1)
  }
  function draw(){
   clearTimeout(timer);if(veiled)return;
@@ -235,7 +248,9 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   const side=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
   const ahead=spot>=0?down||Number(plus)-Number(minus):0;
   if(spot>=0&&(ahead||side)&&!free)roam();
-  const gliding=free?wander(dt,ahead,side):false;
+  if((ahead||side)&&pilot)pilot.cancel();
+  const lead=free&&pilot&&!glide&&!ahead&&!side&&!(hall&&mall.riding)?pilot.drive(free,dt):null;
+  const gliding=free?wander(dt,ahead,side,lead):false;
   const turn=Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight'));
   const stride=spot>=0?0:down||Number(plus)-Number(minus)||Number(playing);
   if(turn)lookAt(yaw/rad+turn*dt*66,pitch/rad);
@@ -316,7 +331,7 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   if(!drag||drag[0]!==e.pointerId)return;
   const k=camera.fov/Math.max(300,look.clientHeight)*1.24;
   lookAt(yaw/rad+(e.clientX-drag[1])*k,pitch/rad+(e.clientY-drag[2])*k);
-  drag=[e.pointerId,e.clientX,e.clientY]
+  drag=[e.pointerId,e.clientX,e.clientY];turned=performance.now()
  };
  look.onlostpointercapture=()=>{drag=null;invalidate()};
  look.oncontextmenu=e=>e.preventDefault();
@@ -327,5 +342,5 @@ export function createWalk({renderer,scene,relight,sun,flags,icon,drawView,inval
   b.onlostpointercapture=()=>{down=null;b.classList.remove('held');invalidate()};
   b.onclick=e=>{if(e.detail)return;if(spot<0){seek(meters+sign*rate);return}roam();[free.x,free.z]=ground().step(free.x,free.z,Math.sin(yaw)*sign*.7,Math.cos(yaw)*sign*.7);invalidate()}
  }
- return {camera,open,enterRoom:visitRoom,enterMall,leaveMall,ride,arrive,get hall(){return hall},enterPlace(id){const q=inMall.get(id);if(q)enterMall(q)},leaveRoom,roam,get free(){return free&&{...free}},get within(){return within},get offer(){return offer},visit:(i=0)=>open(i,"street"),get spot(){return free?-1:spot},get zoom(){return zoom},setZoom(v){zoom=clamp(v,1,4);invalidate()},close,draw,key,stop,seek,aim,look:lookAt,play,get active(){return active},get boat(){return boat},get distance(){return meters},get length(){return path.length},get playing(){return playing}}
+ return {stand,face,setPilot(p){pilot=p},get yaw(){return yaw},camera,open,enterRoom:visitRoom,enterMall,leaveMall,ride,arrive,get hall(){return hall},enterPlace(id){const q=inMall.get(id);if(q)enterMall(q)},leaveRoom,roam,get free(){return free&&{...free}},get within(){return within},get offer(){return offer},visit:(i=0)=>open(i,"street"),get spot(){return free?-1:spot},get zoom(){return zoom},setZoom(v){zoom=clamp(v,1,4);invalidate()},close,draw,key,stop,seek,aim,look:lookAt,play,get active(){return active},get boat(){return boat},get distance(){return meters},get length(){return path.length},get playing(){return playing}}
 }

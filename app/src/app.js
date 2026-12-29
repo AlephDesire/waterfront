@@ -33,6 +33,7 @@ import {createSkyPanel} from './sky.js';
 import {createTrams} from './tram.js';
 import {createBoats} from './boats.js';
 import {createSound} from './sound.js';
+import {createGuide} from './guide.js';
 import shoreline from '../data/walk.json';
 import {Batch} from './geo.js';
 const $=id=>document.getElementById(id);
@@ -60,6 +61,7 @@ const icons={
  fit:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',left:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1.8 8',right:'M20 4v6h-6M20 10a8.5 8.5 0 1 0-1.8 8',
  house:'M3 21h18M5 21V5l9-2v18M14 9h5v12M8 8h3M8 12h3M8 16h3',download:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4',
  upload:'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',target:'M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0M12 2v5M12 17v5M2 12h5M17 12h5',
+ north:'M12 3l7 17-7-4-7 4Z',flag:'M5 21V4h13l-3 4.5L18 13H5',check:'M4 12.5l5.5 5.5L20 6.5',route:'M8.5 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M20.500 5.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0M8.500 18.500H16a3.250 3.250 0 0 0 0-6.500H8a3.250 3.250 0 0 1 0-6.500h7.500',
  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'};
 const icon=i=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
@@ -69,9 +71,9 @@ const all=[...D.buildings,...future],records=new Map(all.map(b=>[b.id,b])),ctx=p
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rad=Math.PI/180;
 const tower='w670824807',mall='w542341429',station='w23653372';
-let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,aloft,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
+let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,aloft,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,guide,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
 const scenes=gallery({before:()=>{closeMenus();photo?.hide();skyPanel?.hide();$('help').hidden=true}});
-const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
+const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,minimap:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
 for(const k of Object.keys(flags))if(typeof customState.layers?.[k]==='boolean')flags[k]=customState.layers[k];
 air.hour=customState.sky?.hour??(flags.dusk?presets.dusk:flags.amber?presets.amber:presets.day);
 if(kinds[customState.sky?.weather])air.weather=customState.sky.weather;
@@ -113,12 +115,16 @@ async function build(){
  hall=createHall({renderer,flags,small:()=>small,atmosphere:skies.context.getObjectByName('Atmosphere'),blocked:()=>district.models.get(MALL)?.override});
  walk=createWalk({stores,mall:hall,scene,renderer,relight:()=>relight(),sun,flags,icon,invalidate,drawView,
    enter:()=>{aloft?.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
-   leave:()=>{updateLayers();resize()}
+   leave:()=>{guide?.reset();updateLayers();resize()}
  });
  aloft=createAloft({renderer,skies,scene,district,D,flags,icon,drawView,invalidate,relight:()=>relight(),toast,small:()=>small,ratio:()=>dpr,
    enter:()=>{if(walk.active)walk.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();stores.clear();$('help').hidden=true},
    leave:()=>{updateLayers();resize()}
  });
+ guide=createGuide({walk,stores,hall,scene,directory,D,flags,icon,toast,invalidate,live,
+  available:p=>!district.models.get(p.bid)?.override,openDeck:()=>jump('deck'),lighting,
+  setLayer:(k,v)=>{flags[k]=v;if(k==='summer'&&v&&air.weather==='snow')air.weather='clear';updateLayers()},
+  before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();directory.hide();$('help').hidden=true;if(studio?.active)studio.close()}});
  sound=createSound({motor,trams,boats,shore:shoreline.points});
  skyPanel=createSkyPanel({icon,flags,setTime,setWeather,sound,closeMenus,toast,setMotion:v=>{flags.motion=v;updateLayers()}});
  photo=createPhoto({flags,renderer,walk:eyes,studio,render,stamp:()=>clock(air.hour).replace(':','-')+(air.weather==='clear'?'':'_'+air.weather),updateLayers,toast,invalidate,closeMenus});
@@ -162,6 +168,7 @@ function drawView(cam,walking,moving){
  if(drift(dt,!flags.motion))relight(true,true);
  if(skyPanel.running&&dt){air.hour+=dt*.34;if(air.hour>=24)air.hour=5;relight(true)}
  wx.z=lifeT%600;skies.tick(lifeT);
+ if(walking&&!fly)guide.frame(cam,lifeT,dt);
  if(walking&&walk.hall){noise(cam,true);hall.draw(lens,cam,lifeT);return}
  if(fly)aloft.deck.update(cam,lifeT,flags.people);
  updateTrees(district.trees,cam,walking);
@@ -230,7 +237,7 @@ function mode(p){
  if(unchanged)Object.assign(cam,home());else if(selected)focus(records.get(selected),0);
  viewModeControls();invalidate()
 }
-const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',people:'Прохожие',tram:'Трамвай',boats:'Лодки на Саве',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
+const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',minimap:'Мини-карта в прогулке',people:'Прохожие',tram:'Трамвай',boats:'Лодки на Саве',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
 // Gallery views and links keep the light they were composed for.
 function lighting(v=!flags.dusk){
  if(!cycle)return;
@@ -337,6 +344,7 @@ function jump(key){
  if(key==='shops'){directory.show({scope:'inside'});return}
  if(key==='catalog'){directory.show();return}
  if(key==='home')pins.clear();
+ if(key==='routes'){if(guide)guide.show();else toast('Для прогулки нужен WebGL 2');return}
  if(key==='gallery'){if(walk)scenes.open();return}
  if(key==='walk'||key==='sail'||key==='street'){if(walk)key==='street'?walk.visit(0):walk.open(4,key==='sail');else toast('Для прогулки нужен WebGL 2');return}
  ground();
@@ -522,8 +530,8 @@ function yards(){
  for(const btn of yardsMenu.querySelectorAll('[data-yard]'))btn.classList.toggle('active',tourKey===btn.dataset.yard);
  invalidate()
 }
-for(let [key,name] of [['home','Весь район'],['catalog','Каталог'],['shops','Внутрь'],['gallery','Ракурсы'],['walk','Прогулка'],['sail','С реки'],['street','Улицы'],['deck','Смотровая'],['drone','Дрон'],['facades','Фасады'],['second','Вторая линия'],['northline','Север'],['river','Набережная'],['court','Дворы'],[tower,'Kula'],['park','Парк'],[mall,'Galerija'],[station,'Вокзал']]){
- const b=document.createElement('button');b.innerHTML=(key==='shops'?icon('door'):key==='catalog'?icon('store'):key==='home'?icon('map'):key==='walk'?icon('walk'):key==='deck'?icon('tower'):key==='drone'?icon('drone'):key==='facades'?icon('house'):'')+name;b.dataset.key=key;b.onclick=key==='court'?yards:()=>jump(key);$('tour').append(b)
+for(let [key,name] of [['home','Весь район'],['catalog','Каталог'],['routes','Куда?'],['shops','Внутрь'],['gallery','Ракурсы'],['walk','Прогулка'],['sail','С реки'],['street','Улицы'],['deck','Смотровая'],['drone','Дрон'],['facades','Фасады'],['second','Вторая линия'],['northline','Север'],['river','Набережная'],['court','Дворы'],[tower,'Kula'],['park','Парк'],[mall,'Galerija'],[station,'Вокзал']]){
+ const b=document.createElement('button');b.innerHTML=(key==='routes'?icon('route'):key==='shops'?icon('door'):key==='catalog'?icon('store'):key==='home'?icon('map'):key==='walk'?icon('walk'):key==='deck'?icon('tower'):key==='drone'?icon('drone'):key==='facades'?icon('house'):'')+name;b.dataset.key=key;b.onclick=key==='court'?yards:()=>jump(key);$('tour').append(b)
 }
 function hit(x,y){
  if(inPlan){
@@ -567,7 +575,7 @@ view.onpointerup=e=>{
 view.onpointercancel=e=>pointers.delete(e.pointerId);
 view.addEventListener('wheel',e=>{e.preventDefault();anim=null;activeTour('');zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY*(e.deltaMode===1?.036:.0014),-.49,.49)))},{passive:false});
 window.addEventListener('keydown',e=>{
- if(directory.active)return;
+ if(directory.active||guide?.active)return;
  if(skyPanel?.active&&e.key==='Escape'){skyPanel.hide();e.preventDefault();return}
  if(e.target.id==='skyHour')return;
  if(photo?.active&&e.key==='Escape'){photo.hide();e.preventDefault();return}
@@ -581,6 +589,7 @@ window.addEventListener('resize',()=>{
 });
 const directory=createPlaces({icon,before:()=>{closeMenus();photo?.hide();skyPanel?.hide();scenes.hide();$('help').hidden=true;if(walk?.playing)walk.play(false);aloft?.setCruise(false)},
  onMap:p=>{ground();if(studio?.active)studio.close();select(p.bid,true,p)},
+ onGuide:p=>guide.toPlace(p),
  canWalk:p=>!!walk&&!district?.models.get(p.bid)?.override,
  canEnter:p=>!!walk&&(byPlace.has(p.id)||inMall.has(p.id))&&!district?.models.get(p.bid)?.override,
  onEnter:(p,inside=true)=>{
@@ -668,8 +677,8 @@ function aloftFromURL(){const to=new URLSearchParams(location.hash.slice(1)).get
 window.addEventListener('hashchange',aloftFromURL);
 async function init(){
  small=mobile();await build();await restoreModels();makeLayers();resize(true);makeLabels();activeTour('home');render();$('loading').hidden=true;
- if(!renderer){for(const k of ['deck','drone'])document.querySelector('[data-key='+k+']').hidden=true;document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
+ if(!renderer){for(const k of ['deck','drone','routes'])document.querySelector('[data-key='+k+']').hidden=true;document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
  if(!renderer)toast('WebGL 2 недоступен. Открыт интерактивный план.',6000);
- window.BW={aloft,stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL();aloftFromURL()
+ window.BW={guide,aloft,stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL();aloftFromURL();guide?.fromURL()
 }
 init().catch(e=>{console.error(e);$('loading').lastElementChild.textContent='Ошибка запуска. '+e.message})

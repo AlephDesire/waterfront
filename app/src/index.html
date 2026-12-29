@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Belgrade Waterfront · 7.4</title>
+<title>Belgrade Waterfront · 7.5</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='12' fill='%23115653'/%3E%3Cpath d='M12 31V15l7-4v20M22 31V8l8 5v18' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head><body>
@@ -49,10 +49,17 @@
   <button class="panel" id="walkBack" data-icon="map" aria-label="Вернуться на карту">Карта</button>
   <div class="segments panel" id="tracks"><button id="shore" data-icon="walk">Берег</button><button id="sail"><svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24" width="19" height="19"><path d="M7 10V6h10v4M12 6V3M3 12l9-3 9 3-3 6H6ZM2 21q2-2 5 0t5 0 5 0 5 0"/></svg>С реки</button><button id="streets">Улицы</button></div>
   <button class="lightMode panel icon" id="walkTime" title="Время и погода" aria-label="Время и погода"></button>
- <div id="walkTools"><button class="panel" id="placeInWalk" hidden>Карточка</button><button class="panel" id="near" data-icon="store">Рядом</button><button class="panel" id="sunSeason" aria-pressed="true" title="Показать или скрыть летнюю мебель">☀ Лето</button><button class="panel" id="walkSound"></button></div>
+ <button id="mini" hidden title="Открыть карту · M" aria-label="Открыть карту"><canvas id="miniChart"></canvas></button>
+ <div id="walkTools"><button class="panel" id="whereTo" data-icon="route" title="Найти место или выбрать маршрут · G">Куда?</button><button class="panel" id="placeInWalk" hidden>Карточка</button><button class="panel" id="near" data-icon="store">Рядом</button><button class="panel" id="sunSeason" aria-pressed="true" title="Показать или скрыть летнюю мебель">☀ Лето</button><button class="panel" id="walkSound"></button></div>
  <button class="panel icon photoButton" id="photoWalk" data-icon="camera" title="Камера" aria-label="Камера"></button>
  </div>
  <div id="walkFoot">
+  <section id="guide" class="panel" aria-label="Дорога к цели" hidden>
+   <span id="guideArrow" aria-hidden="true"></span>
+   <div id="guideWords"><small id="guideTour" hidden></small><b id="guideMain" aria-live="polite"></b><span id="guideSub"></span></div>
+   <div id="guideTools"><button id="guidePlay" class="primary"></button><button id="guideRate" title="Скорость" aria-label="Скорость">1×</button><button id="guideClose" data-icon="close" title="Закончить" aria-label="Закончить"></button></div>
+   <div id="guideButtons" hidden><button id="guideAct"></button><button id="guideCard">Карточка</button><button id="guideNext" class="primary"></button></div>
+  </section>
   <button id="door" hidden><span data-icon="door"></span><b></b></button>
   <div id="walkHint">Потяните за вид, чтобы осмотреться. Удерживайте стрелку для движения.</div>
   <div class="panel" id="walkBar">
@@ -163,6 +170,17 @@
   <footer><span>Срез на 20.12.2026 · Данные могут меняться</span><span>© OpenStreetMap contributors · Galerija · BW</span></footer>
  </section>
 </div>
+<div class="shade" hidden id="goal" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+ <div class="panel"><header><h2 id="goalTitle">Куда пойдём?</h2><button id="goalClose" class="icon" data-icon="close" aria-label="Закрыть"></button></header>
+ <label id="goalSearch"><span data-icon="search"></span><input id="goalQuery" type="search" placeholder="Кафе, магазин или услуга" autocomplete="off" aria-label="Поиск места"></label>
+ <div id="goalQuick"></div>
+ <div class="goalScroll"><div id="goalList" aria-live="polite"></div><div id="goalTours"></div></div>
+ <footer class="fine">Дорога проложена по модели района. Для настоящей навигации не годится.</footer></div>
+</div>
+<div class="shade" hidden id="bigMap" role="dialog" aria-modal="true" aria-labelledby="bigTitle">
+ <div class="panel"><header><h2 id="bigTitle">Карта района</h2><button id="bigFind" class="secondary" data-icon="search">Найти место</button><button id="bigClose" class="icon" data-icon="close" aria-label="Закрыть"></button></header>
+ <canvas id="bigChart"></canvas><footer class="fine">Нажмите на карту, чтобы проложить туда дорогу. © OpenStreetMap contributors · ODbL</footer></div>
+</div>
 <div class="shade" hidden id="scenes" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
  <div class="panel"><header><h2 id="galleryTitle">Ракурсы района</h2><button id="hideScenes" class="icon" data-icon="close" aria-label="Закрыть"></button></header>
  <section id="scenesGrid"></section>
@@ -182,6 +200,7 @@
  <p>Значок камеры открывает настройки кадра. Кнопка «Сохранить кадр» создаёт JPEG с текущего ракурса без интерфейса. Фоторежим добавляет контактные тени, мягкие ореолы и тональную коррекцию. Если карта работает медленно, отключите фоторежим и движение.</p>
  <p>В режиме «Улицы» есть отдельные точки обзора у витрин, на площади и над районом. Поверните камеру или выберите другой ракурс из списка. Стрелки вверх и вниз, клавиши W, A, S, D и кнопки внизу экрана включают свободную ходьбу. Пробел и Page Up открывают следующий ракурс.</p>
  <p>Когда вы смотрите на дверь магазина или кафе, внизу появляется кнопка «Войти». Клавиша E делает то же самое. Внутри можно ходить, выход — та же кнопка. Все такие места собраны в меню «Внутрь». Обстановка и товары условны.</p>
+ <p>Кнопка «Куда?» ведёт к цели. Найдите место по названию или категории и нажмите на него: на земле появятся стрелки, а внизу подсказки с поворотами. Кнопка ▶ проведёт сама, вид при этом можно поворачивать, 1× меняет скорость. Для магазинов Galerija дорога идёт через ближайший вход и эскалаторы. Там же пять маршрутов с рассказом на остановках. Мини-карта открывается нажатием, на большой карте можно выбрать любую точку. Клавиши G и M открывают поиск и карту. Дорога построена по модели и не заменяет настоящую навигацию.</p>
  <p>В Galerija можно войти. Подойдите к одному из шести входов или нажмите «Войти внутрь» в карточке торгового центра или его магазина. Внутри три этажа, эскалаторы работают по той же кнопке, на них можно и просто зайти. Нажмите на витрину, чтобы открыть карточку. Контуры помещений, этажи и названия взяты с плана ТЦ. Расположение проёмов, мостов, эскалаторов и дверей, отделка, мебель и нумерация входов условны.</p>
  <p>Если источник указывает только здание, витрина заведения стоит на фасаде условно. Магазины с простыми надписями вроде «Пекара» или «Књижара» добавлены для заполнения первых этажей и не обозначают реальных арендаторов. Всё это отключает слой «Условные витрины». Движение транспорта и людей смоделировано.</p>
  <p>«Смотровая» поднимает на 41-й этаж Kula, на Belgrade 360 Deck. Стрелки у названия поворачивают к другой стороне города, «Бинокль», колесо или два пальца приближают. По залу можно ходить. Высота 155 м и расположение на 41-м этаже указаны застройщиком, общий вид зала повторяет фотографии. Планировка, мебель и панорамный лифт условны, настоящий лифт идёт внутри башни.</p>
@@ -199,7 +218,7 @@
  <button class="secondary" style="margin-top:7px" id="exportFirst">Скачать первую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportSecond">Скачать вторую линию GLB</button>
  <button class="secondary" style="margin-top:7px" id="exportQuay">Скачать набережную GLB</button>
- <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.4 · Three.js r170.</p>
+ <p class="fine">Данные © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0. Геометрия Kula по данным SOM. Сборка 7.5 · Three.js r170.</p>
 </div></div>
 <input hidden id="file" type="file" accept=".glb">
 <div id="loading"><strong>Belgrade Waterfront</strong><small>© OpenStreetMap contributors · ODbL</small><span>Загружаю карту…</span></div>
