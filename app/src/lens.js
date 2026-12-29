@@ -117,7 +117,7 @@ void main(){
  float vignette=1.-.24*dot(q,q);
  c*=vignette*(1.105+.14*night+.048*golden);
  float l=smoothstep(.03,.52,lum);
- c*=mix(vec3(.942,1.,1.048),vec3(1.035,1.,.952),l);
+ c*=mix(vec3(.985,1.,1.012),vec3(1.022,1.,.968),l);
  c=mix(vec3(dot(c,vec3(.27,.63,.1))),c,1.036+golden*.045-night*.03);
  c=response(c);
  gl_FragColor=vec4(c,1.);

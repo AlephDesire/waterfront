@@ -20,6 +20,7 @@ import {setBalconyLight} from './balconies.js';
 import {applySurfaces,setSurfaceLight,readySurfaces} from './envelope.js';
 import {createWalk} from './walk.js';
 import {createAloft} from './aloft.js';
+import {createCity} from './city.js';
 import {createStores} from './stores.js';
 import {rooms,byPlace,toWorld} from './rooms.js';
 import {createHall} from './inside.js';
@@ -71,9 +72,9 @@ const all=[...D.buildings,...future],records=new Map(all.map(b=>[b.id,b])),ctx=p
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rad=Math.PI/180;
 const tower='w670824807',mall='w542341429',station='w23653372';
-let place=null;let photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,aloft,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,guide,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
+let place=null;let city,cityReady=false,photo,motor,walkers,lifeT=0,previousT=0,tickTimer,lens,walk,aloft,skies,cycle,hall,trams,boats,sound,skyPanel,fallout,guide,shadowAt=0,probeAt=0,settle,stores,studio,reflection,renderer,district,scene,camera,sun,selected=null,highlight=null,inPlan=false,ratio,small,width,height,dpr,toastTimer,view3D=null,tourKey='home';
 const scenes=gallery({before:()=>{closeMenus();photo?.hide();skyPanel?.hide();$('help').hidden=true}});
-const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,traffic:true,minimap:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
+const flags={summer:true,brands:true,planMarks:true,infill:true,people:true,tram:true,boats:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,shops:true,dusk:false,amber:false,film:true,labels:true,trees:true,city:true,traffic:true,minimap:true,sites:true,context:true,shadows:true,projects:false,bridge:false};
 for(const k of Object.keys(flags))if(typeof customState.layers?.[k]==='boolean')flags[k]=customState.layers[k];
 air.hour=customState.sky?.hour??(flags.dusk?presets.dusk:flags.amber?presets.amber:presets.day);
 if(kinds[customState.sky?.weather])air.weather=customState.sky.weather;
@@ -117,7 +118,8 @@ async function build(){
    enter:()=>{aloft?.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();$('help').hidden=true;},
    leave:()=>{guide?.reset();updateLayers();resize()}
  });
- aloft=createAloft({renderer,skies,scene,district,D,flags,icon,drawView,invalidate,relight:()=>relight(),toast,small:()=>small,ratio:()=>dpr,
+ city=createCity({scene,district,skies,invalidate});
+ aloft=createAloft({city,renderer,skies,scene,district,D,flags,icon,drawView,invalidate,relight:()=>relight(),toast,small:()=>small,ratio:()=>dpr,
    enter:()=>{if(walk.active)walk.close();if(studio.active)studio.close();anim=null;mode(false);closeMenus();deselect();stores.clear();$('help').hidden=true},
    leave:()=>{updateLayers();resize()}
  });
@@ -161,6 +163,7 @@ function noise(cam,walking){
  if(sound.on){const p=cam.position,e=cam.matrixWorld.elements,fly=aloft.active;sound.update({rotor:fly?aloft.rotor:0,eye:{x:p.x,y:p.y,z:p.z,boat:walking&&!fly&&walk.boat},dir:walking?{x:-e[8],z:-e[10]}:{x:-e[8]-e[4],z:-e[10]-e[6]},walking,inside:walking?(fly?aloft.within:walk.within):null,mall:walking&&walk.hall?hall.riding?'ride':'walk':null,span:cam.top-cam.bottom,active:true})}
 }
 function drawView(cam,walking,moving){
+ city.show(aloft.active?'air':!walking&&flags.city&&cityReady?'map':null,small);
  const now=performance.now()*.001,fly=aloft.active,within=fly?aloft.within:walk.within;
  const dt=previousT&&!document.hidden?clamp(now-previousT,0,.18):0;
  if(flags.motion)lifeT+=dt;
@@ -237,7 +240,7 @@ function mode(p){
  if(unchanged)Object.assign(cam,home());else if(selected)focus(records.get(selected),0);
  viewModeControls();invalidate()
 }
-const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',minimap:'Мини-карта в прогулке',people:'Прохожие',tram:'Трамвай',boats:'Лодки на Саве',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
+const titles={summer:'Летние террасы',brands:'Оформление Maxi по образцу',labels:'Названия',planMarks:'Бренды по плану ТЦ',infill:'Условные витрины',minimap:'Мини-карта в прогулке',people:'Прохожие',tram:'Трамвай',boats:'Лодки на Саве',motion:'Движение',shops:'Витрины и кафе',film:'Фоторежим',trees:'Озеленение',traffic:'Машины',sites:'Условные стройплощадки',context:'Окружающая застройка',city:'Белград вокруг района',shadows:'Тени',projects:'Dolce, Bella и Bonaca',bridge:'Старый мост до демонтажа'};
 // Gallery views and links keep the light they were composed for.
 function lighting(v=!flags.dusk){
  if(!cycle)return;
@@ -679,6 +682,9 @@ async function init(){
  small=mobile();await build();await restoreModels();makeLayers();resize(true);makeLabels();activeTour('home');render();$('loading').hidden=true;
  if(!renderer){for(const k of ['deck','drone','routes'])document.querySelector('[data-key='+k+']').hidden=true;document.querySelector('[data-key=gallery]').hidden=true;document.querySelector('[data-key=street]').hidden=true;document.querySelector('[data-key=walk]').hidden=true;document.querySelector('[data-key=sail]').hidden=true;document.querySelector('[data-key=facades]').hidden=true;document.querySelector('[data-key=court]').hidden=true}
  if(!renderer)toast('WebGL 2 недоступен. Открыт интерактивный план.',6000);
- window.BW={guide,aloft,stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};scenes.fromURL();directory.fromURL();aloftFromURL();guide?.fromURL()
+ window.BW={guide,aloft,stores,hall,directory,pins,scenes,photo,lens,walk,motor,walkers,get time(){return lifeT},setTime(t){lifeT=Math.max(0,+t||0);previousT=0;reflection.invalidate();invalidate()},studio,inspect,lighting,setHour:setTime,setWeather,relight,air,sky:skyPanel,sound,trams,boats,district,data:D,flags,fly,cam,jump,select,deselect,mode,updateLayers,project,render,renderer,scene,camera,ready:true};
+ // The surroundings follow once the map itself is on screen.
+ setTimeout(()=>{cityReady=true;invalidate()},700);
+ scenes.fromURL();directory.fromURL();aloftFromURL();guide?.fromURL()
 }
 init().catch(e=>{console.error(e);$('loading').lastElementChild.textContent='Ошибка запуска. '+e.message})

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lite} from './wear.js';
 import {random} from './geo.js';
 
 // Two original, unbranded road vehicles. Local +X is the front. Dimensions
@@ -11,7 +12,9 @@ const paintList=[0xe9e9e5,0xf4f3ef,0x939da5,0xb7b9b8,0x42494f,0x21242a,0x213a50,
 const tint=new T.Color(),geometries=new Map();
 function material(channel,dry=false){
  const o={side:T.DoubleSide,vertexColors:true};
- const m=new T.MeshStandardMaterial({...o,roughness:[.245,.125,.79,.33,.31,.135][channel],metalness:[.38,.29,.02,.71,.13,.19][channel]});
+ // Lacquer over the paint and real reflections in the glass.
+ const gloss=!lite&&(channel===P||channel===G||channel===V);
+ const m=new (gloss?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({...o,...(gloss?{clearcoat:1,clearcoatRoughness:channel===P?.045:.015}:{}),roughness:[.245,.125,.79,.33,.31,.135][channel],metalness:[.38,.29,.02,.71,.13,.19][channel]});
  if(channel===V){m.transparent=true;m.opacity=.62;m.depthWrite=false}
  if(channel===L)m.emissive.set(0x392211);
  if(dry)m.defines.NO_WEATHER='';

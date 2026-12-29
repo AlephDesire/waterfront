@@ -9,6 +9,7 @@ import {createPaving} from './paving.js';
 import {createQuay} from './quay.js';
 import {createTrees} from './trees.js';
 import {createCars} from './cars.js';
+import {paintMaterial} from './wear.js';
 import {createWater} from './river.js';
 export function surroundings(D){
  const group=new T.Group(),edge=new Batch(),paint=new Batch(),furniture=new Batch(),haze=new Batch();
@@ -48,7 +49,7 @@ export function surroundings(D){
  };
  plaza(...D.monument,[9,15,20,25],0xc7bdae);
  staticMesh(group,edge,'Embankment');
- staticMesh(group,paint,'Markings');
+ staticMesh(group,paint,'Markings',false,paintMaterial());
  staticMesh(group,haze,'Contact shadows',false,new T.MeshBasicMaterial({transparent:true,opacity:.105,vertexColors:true,side:T.DoubleSide,depthWrite:false}));
  staticMesh(group,furniture,'Street furniture',true);
  const trees=createTrees(D),traffic=createCars(D),river=createWater(D);

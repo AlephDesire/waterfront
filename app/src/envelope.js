@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {random,localBox} from './geo.js';
 import {localModels} from './lines.js';
+import {light} from './wear.js';
 import atlasURL from '../assets/interiors-residential.webp';
 
 // Fictional interiors for visualisation only. This one embedded, square
@@ -436,7 +437,9 @@ export function applySurfaces(district,scene){
     const flags=(residential?'#define BW_RESIDENTIAL\n':'')+(pane?'#define BW_PANES\n':'')+(tower?'#define BW_TOWER\n':'');
     shader.fragmentShader=flags+preamble+(glaze?optics:'')+shader.fragmentShader
      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+surface+(glaze?glass:frame?metal:masonry))
+     .replace('#include <opaque_fragment>',(glaze?'':'outgoingLight+=siteGlow(bwPoint.xz+.9*bwN.xz,bwPoint.y)*diffuseColor.rgb*.8;\n')+'#include <opaque_fragment>')
      .replace('#include <transmission_fragment>','#include <transmission_fragment>\n'+(glaze?reflection:''));
+    if(!glaze)light(shader);
    };
    mesh.material=material;
   })

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Batch,random} from './geo.js';
+import {melt,backdrop,meltHeader,meltAway} from './city.js';
 
 const LEVEL=-2.2;
 
@@ -52,7 +53,7 @@ function windWaves(){
  return tex
 }
 
-const fragmentHeader=`
+const fragmentHeader=meltHeader+`
  varying vec3 savaPosition;
  uniform sampler2D savaMirror, savaWaves;
  uniform mat4 savaVP;
@@ -109,6 +110,7 @@ const surface=`
   float glitter=.104*smoothstep(.03,.145,dot(slope,ahead))*wind;
   float contrast=clamp(1.+.48*facet+1.91*dot(slope,ahead),.53,1.56);
   outgoingLight=mix(body,mirror,sheen)*contrast+mix(vec3(1.,.89,.71),vec3(1.35,.79,.42),savaWarm)*sun+sky*glitter;
+  ${meltAway('savaPosition.xz',false)}
  }
  #include <opaque_fragment>
 `;
@@ -170,6 +172,7 @@ export function createReflections(scene,district,renderer){
  const uniforms={
   savaMirror:{value:target.texture},savaVP:{value:new T.Matrix4()},savaWaves:{value:windWaves()},
   savaTime:{value:0},savaDusk:{value:0},savaRain:{value:0},savaWarm:{value:0},savaSky:{value:new T.Vector3(.41,.59,.78)},savaStrength:{value:0},
+  cityMelt:melt,cityBack:backdrop,
   savaSun:{value:new T.Vector3(-.5,.7,.5).normalize()}
  };
  material.onBeforeCompile=shader=>{
@@ -221,7 +224,7 @@ export function createReflections(scene,district,renderer){
   target.setSize(w,h);
   const prior=renderer.getRenderTarget(),automatic=shadow.autoUpdate;
   // The rivers further out share this material and cannot be in the mirror.
-  const city=water.userData.city;water.visible=false;if(city)city.visible=false;
+  const city=water.city;const far=city?.visible;water.visible=false;if(city)city.visible=false;
   shadow.autoUpdate=shadow.needsUpdate=false;
   try{
    renderer.setRenderTarget(target);
@@ -229,7 +232,7 @@ export function createReflections(scene,district,renderer){
    renderer.render(scene,mirrored);
   }finally{
    renderer.setRenderTarget(prior);
-   water.visible=true;if(city)city.visible=true;
+   water.visible=true;if(city)city.visible=far;
    shadow.autoUpdate=automatic;
    shadow.needsUpdate=refresh;
   }

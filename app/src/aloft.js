@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {Batch} from './geo.js';
 import {air} from './air.js';
-import {createCity,nearby} from './city.js';
+import {nearby} from './city.js';
 import {createDeck,step as walkDeck,standAt,onRing,shelter,toWorld,EYE} from './deck.js';
 const $=id=>document.getElementById(id),{hypot,sin,cos,atan2,PI,exp,min,max,abs}=Math;
 const clamp=T.MathUtils.clamp,rad=PI/180,smooth=T.MathUtils.smoothstep,turn=a=>atan2(sin(a),cos(a));
@@ -31,9 +31,9 @@ const tour=[
  [[70,112,270],[-60,20,60]],[[-110,118,300],[-272,90,80]],[[-230,112,520],[-340,12,360]],[[-500,96,470],[-345,12,335]],
  [[-520,120,210],[-300,60,130]],[[-400,176,40],[-268,140,85]],[[-330,186,-60],[-80,20,-100]],[[-470,128,-60],[-90,20,-80]]
 ];
-export function createAloft({renderer,skies,scene,district,D,flags,icon,drawView,invalidate,enter,leave,relight,toast,small,ratio}){
+export function createAloft({city,renderer,skies,scene,district,D,flags,icon,drawView,invalidate,enter,leave,relight,toast,small,ratio}){
  const camera=new T.PerspectiveCamera(60,1,.3,9000),look=$('flyLook'),pad=$('flyPad'),options=$('flyStop');
- const deck=createDeck({scene,district,small}),city=createCity({scene,district,skies,invalidate}),keys=new Set(),stopped=matchMedia('(prefers-reduced-motion: reduce)');
+ const deck=createDeck({scene,district,small}),keys=new Set(),stopped=matchMedia('(prefers-reduced-motion: reduce)');
  let active=false,phase='drone',yaw=0,pitch=0,zoom=1,now=0,timer,hint,fading=0,index=0;
  const at=new T.Vector3(),speed=new T.Vector3(),stick={x:0,y:0,id:null};let lift=0,rise=0,rate=1,roll=0;
  let glide=null,cruise=false,along=0,free=false,cabin=null,quality=1,slow=0,frames=0;
@@ -99,12 +99,12 @@ export function createAloft({renderer,skies,scene,district,D,flags,icon,drawView
  function start(){
   if(active)return;
   enter();active=true;now=0;quality=1;slow=frames=0;
-  document.body.classList.add('walking','flying');$('flyUI').hidden=false;city.open(small());relight()
+  document.body.classList.add('walking','flying');$('flyUI').hidden=false;city.show('air',small());relight()
  }
  function close(){
   if(!active)return;
   active=false;clearTimeout(timer);clearTimeout(hint);clearTimeout(fading);$('flyCurtain').hidden=true;$('flyCurtain').classList.remove('drawn');
-  setCruise(false);glide=null;release();deck.close();dropCabin();city.close();skies.veil(0);$('flyUI').hidden=true;document.body.classList.remove('walking','flying');leave()
+  setCruise(false);glide=null;release();deck.close();dropCabin();skies.veil(0);$('flyUI').hidden=true;document.body.classList.remove('walking','flying');leave()
  }
 
  // ---- The lift ----

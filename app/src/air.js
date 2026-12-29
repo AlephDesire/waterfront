@@ -5,13 +5,13 @@ import * as T from 'three';
 const clamp=T.MathUtils.clamp,lerp=(a,b,t)=>a+(b-a)*t,step=T.MathUtils.smoothstep;
 export const presets={dawn:7,day:14.5,amber:18,dusk:19.5,night:22.5};
 export const first=5,last=24;
-const day={h:14.5,sky:[1,0,0],gain:1.11,sunny:1,warm:0,back:0xdce6e6,fog:0xacc3db,haze:.000935,probe:.41,sun:0xfff0d7,power:2.97,moon:0,
- dome:0xd9eaff,soil:0xd4c7af,hemi:1.06,fill:.079,river:0x478991,mirror:[.41,.59,.78],dusk:0,lamps:0,quay:0,lit:.6,night:0,gold:0,stars:0,glow:0,cloud:0xaeb9c1};
-const amber={...day,h:18,sky:[0,1,0],gain:1.31,sunny:1.35,warm:1,back:0xe9ddce,fog:0xffcf9e,haze:.00122,probe:.295,sun:0xffba70,power:3.45,
- dome:0xb7d3ff,hemi:.92,fill:.057,dusk:.17,quay:.28,gold:1,cloud:0x9b98a0};
+const day={h:14.5,sky:[1,0,0],gain:1.11,sunny:1,warm:0,back:0xdce6e6,fog:0xacc3db,haze:.000935,probe:.41,sun:0xfff0d7,power:3.35,moon:0,
+ dome:0xe4edf6,soil:0xd4c7af,hemi:.95,fill:.075,river:0x478991,mirror:[.41,.59,.78],dusk:0,lamps:0,quay:0,lit:.6,night:0,gold:0,stars:0,glow:0,cloud:0xaeb9c1};
+const amber={...day,h:18,sky:[0,1,0],gain:1.31,sunny:1.35,warm:1,back:0xe9ddce,fog:0xf0cda6,haze:.00098,probe:.295,sun:0xffba70,power:3.45,
+ dome:0xc6d8f2,hemi:.88,fill:.057,dusk:.17,quay:.28,gold:1,cloud:0x9b98a0};
 const dusk={h:19.5,sky:[0,0,1],gain:.84,sunny:0,warm:1,back:0x13263e,fog:0x565886,haze:.00106,probe:.131,sun:0xff9a5a,power:0,moon:.43,
- dome:0x96b7f5,soil:0x5d657e,hemi:.33,fill:.019,river:0x244d75,mirror:[.024,.046,.103],dusk:1,lamps:1,quay:1,lit:1,night:1,gold:0,stars:.12,glow:.25,cloud:0x343c54};
-const deep={...dusk,h:22,gain:.13,back:0x0b1626,fog:0x161e33,haze:.00098,probe:.062,moon:.27,dome:0x7f9fe0,soil:0x474c60,hemi:.24,fill:.016,
+ dome:0x9db6e6,soil:0x5d657e,hemi:.33,fill:.019,river:0x244d75,mirror:[.024,.046,.103],dusk:1,lamps:1,quay:1,lit:1,night:1,gold:0,stars:.12,glow:.25,cloud:0x343c54};
+const deep={...dusk,h:22,gain:.13,back:0x0b1626,fog:0x161e33,haze:.00098,probe:.062,moon:.27,dome:0x8398c8,soil:0x4a4a58,hemi:.27,fill:.016,
  river:0x204166,mirror:[.012,.023,.055],lit:.86,stars:1,glow:1,cloud:0x151b28};
 const table=[
  {...deep,h:5,gain:.2,lit:.2,stars:.75,moon:.22},

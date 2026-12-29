@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {random} from './geo.js';
+import {light,glow,paintGlow} from './wear.js';
+import {rooms} from './rooms.js';
 
 // Derive a pane coordinate frame from the geometry of each window. Narrow
 // rails, ledges, mechanical floors and most opaque panels stay unlit.
@@ -54,7 +56,7 @@ function panes(mesh,seed){
  return true
 }
 // The share of lit windows follows the hour, so they come on one by one.
-const lit={value:1},glare={value:1},damp={value:0};
+const lit={value:1},glare={value:1};
 function paneMaterial(m,dusk,isAtlas){
  const next=m.clone();
  next.customProgramCacheKey=()=>isAtlas?'BW-window-tile':'BW-window-quad';
@@ -161,35 +163,23 @@ export function createLightCycle({scene,renderer,hemi,sun,studio,district,D}){
  const {group,headlights}=streetlights(D,district.quay);
  scene.add(group);
  const ambient=scene.children.find(o=>o.isAmbientLight);
- const apron=document.createElement('canvas');apron.width=1024;apron.height=2048;
- const brush=apron.getContext('2d');brush.fillStyle='#000';brush.fillRect(0,0,1024,2048);
- brush.globalCompositeOperation='lighter';
- for(const [x,z,short] of district.quay.sockets){
-  const u=(x+640)*1.5,v=(z+732)*1.5,r=short?4.7:15;
-  const g=brush.createRadialGradient(u,v,0,u,v,r);
-  g.addColorStop(0,'#ffffff');g.addColorStop(.32,'#898989');g.addColorStop(.71,'#202020');g.addColorStop(1,'#000000');
-  brush.fillStyle=g;brush.fillRect(u-r,v-r,2*r,2*r)
- }
- const field=new T.CanvasTexture(apron);
+ // Tall street lamps, the lanterns of the quay and the lit shopfronts.
+ paintGlow([...D.lamps.map(([x,z])=>[x,z,17,.80]),...district.quay.sockets.map(([x,z,short])=>[x,z,short?4:11,short?.62:.86])],rooms);
  district.group.getObjectByName('Land use and streets').traverse(mesh=>{
   const mat=mesh.material;if(!mat?.isMeshStandardMaterial||!mat.normalMap)return;
   const wrap=mat.onBeforeCompile,key=mat.name;
   mat.customProgramCacheKey=()=>key+'-lamps';
   mat.onBeforeCompile=shader=>{
    wrap(shader);
-   shader.uniforms.streetDusk=glare;shader.uniforms.streetWet=damp;shader.uniforms.streetHeat={value:field};
-   shader.fragmentShader='uniform sampler2D streetHeat; uniform float streetDusk,streetWet;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`if(streetDusk>.02){
-    vec2 sampleUV=(siteXZ+vec2(640.,732.))*1.5/vec2(1024.,2048.);
-    float flux=texture2D(streetHeat,vec2(sampleUV.x,1.-sampleUV.y)).r;
-    outgoingLight+=flux*streetDusk*(1.+1.3*streetWet)*vec3(.72,.42,.16)*diffuseColor.rgb;
-   }
+   light(shader);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=siteGlow(siteXZ,-.1)*diffuseColor.rgb;
    #include <opaque_fragment>`)
   }
  });
  function set(a,traffic){
   headlights.visible=traffic;
   group.visible=a.lamps>.01;glare.value=a.lamps;
-  dusk.value=a.dusk;lit.value=a.lit;damp.value=a.wet;studio.lighting(a);
+  dusk.value=a.dusk;lit.value=a.lit;glow.power.value=a.lamps;glow.shops.value=a.dusk*Math.min(1,a.lit*1.1);glow.wet.value=a.wet;studio.lighting(a);
   sun.color.copy(a.sun);sun.intensity=a.power;
   hemi.color.copy(a.dome);hemi.groundColor.copy(a.soil);hemi.intensity=a.hemi;
   ambient.intensity=a.fill;

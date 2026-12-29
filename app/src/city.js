@@ -8,6 +8,11 @@ import groundURL from '../assets/city.webp';
 import {Batch,random} from './geo.js';
 import {air} from './air.js';
 const glow={value:0},lit={value:0};
+// Over the map the city pales and melts into the backdrop with distance.
+export const melt={value:new T.Vector4(0,1100,2250,0)},backdrop={value:new T.Vector4()};
+export const meltHeader='uniform vec4 cityMelt,cityBack;\n';
+// The surroundings cast no shadows, so a low sun dims them as a whole (w).
+export const meltAway=(at,land=true)=>`if(cityMelt.x>0.)outgoingLight=mix(outgoingLight${land?'*cityBack.w':''},cityBack.rgb,cityMelt.x*max(smoothstep(cityMelt.y,cityMelt.z,length(${at}-vec2(-60.,-20.))),${land?'cityMelt.w':'0.'}));\n`;
 const noise='float vsHash(vec2 p){return fract(sin(dot(p,vec2(41.31,289.17)))*4375.85);}\nfloat vsNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vsHash(i),vsHash(i+vec2(1.,0.)),f.x),mix(vsHash(i+vec2(0.,1.)),vsHash(i+vec2(1.,1.)),f.x),f.y);}\n';
 function unpack(){
  const s=atob(data.boxes),n=data.count,u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);
@@ -32,15 +37,16 @@ function block(pitched){
 function skin(pitched){
  const m=new T.MeshStandardMaterial({roughness:.86});m.name='City';m.customProgramCacheKey=()=>'BW-city-'+pitched;
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{vsLit:lit});
-  s.vertexShader='varying vec4 vsAt;varying vec3 vsUp;varying float vsSeed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  Object.assign(s.uniforms,{vsLit:lit,cityMelt:melt,cityBack:backdrop});
+  s.vertexShader='varying vec2 vsMap;varying vec4 vsAt;varying vec3 vsUp;varying float vsSeed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
   vec3 transformed=position;float tall=length(instanceMatrix[1].xyz),wide=length(instanceMatrix[2].xyz);
   // The roof rises by the same angle on every house.
   if(position.y>1.5)transformed.y=1.+min(.36*wide,5.5)/tall;
   vsUp=vec3(position.y>1.5?1.:0.,normal.y,tall);
   vsAt=vec4(position.x*length(instanceMatrix[0].xyz),transformed.y*tall,position.z*wide,abs(normal.x)>.7?1.:0.);
+  vsMap=(instanceMatrix*vec4(position,1.)).xz;
   vsSeed=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.23)))*4375.5);`);
-  s.fragmentShader='varying vec4 vsAt;varying vec3 vsUp;varying float vsSeed;uniform float vsLit;\n'+noise+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader='varying vec2 vsMap;'+meltHeader+'varying vec4 vsAt;varying vec3 vsUp;varying float vsSeed;uniform float vsLit;\n'+noise+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   float vsNight=0.;
   if(vsUp.y>.25){
    ${pitched?'float n=vsNoise(vsAt.xz*.4+vsSeed*90.);diffuseColor.rgb=mix(vec3(.36,.15,.09),vec3(.5,.24,.15),vsSeed)*(.78+.34*n);':
@@ -56,16 +62,16 @@ function skin(pitched){
    float on=step(.58,vsHash(cell+floor(vsSeed*997.)));
    vsNight=pane*mix(on,.42,far)*vsLit;
   }`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  totalEmissiveRadiance+=vsNight*mix(vec3(.95,.55,.24),vec3(.8,.76,.62),step(.7,fract(vsSeed*17.)));`)
+  totalEmissiveRadiance+=vsNight*mix(vec3(.95,.55,.24),vec3(.8,.76,.62),step(.7,fract(vsSeed*17.)));`).replace('#include <opaque_fragment>',meltAway('vsMap')+'#include <opaque_fragment>')
  };
  return m
 }
 function earth(map){
  const m=new T.MeshStandardMaterial({roughness:.95});m.name='City ground';m.customProgramCacheKey=()=>'BW-city-ground';
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{vsMap:{value:map},vsGlow:glow});
+  Object.assign(s.uniforms,{vsMap:{value:map},vsGlow:glow,cityMelt:melt,cityBack:backdrop});
   s.vertexShader='varying vec3 vsAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvsAt=position;');
-  s.fragmentShader='varying vec3 vsAt;uniform sampler2D vsMap;uniform float vsGlow;\n'+noise+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=meltHeader+'varying vec3 vsAt;uniform sampler2D vsMap;uniform float vsGlow;\n'+noise+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   vec2 p=vsAt.xz,uv=p/${2*data.extent}.+.5;vec3 k=texture2D(vsMap,uv).rgb;
   float a=vsNoise(p*.013),b=vsNoise(p*.09),c=vsNoise(p*.0021+7.);
   // Beyond the mapped square the city dissolves into fields and suburbs.
@@ -77,13 +83,16 @@ function earth(map){
   tone=mix(tone,mix(vec3(.17,.25,.085),vec3(.045,.095,.035),smoothstep(.62,.95,k.g)*.55+smoothstep(.4,.62,leaf)*.45),smoothstep(.2,.55,k.g));
   tone=mix(tone,vec3(.2,.17,.15),smoothstep(.25,.7,k.b));
   float road=smoothstep(.22,.62,k.r);tone=mix(tone,vec3(.135,.145,.155),road);
+  // Next to the district the ground takes on the tone of its bare plots.
+  vec2 off=max(abs(p-vec2(-135.,-21.))-vec2(757.,813.),0.);
+  if(cityMelt.x>0.)tone=mix(tone,vec3(.36,.31,.24)*(.8+.4*b),(1.-road)*(1.-smoothstep(.2,.55,k.g))*(1.-smoothstep(0.,170.,length(off)+60.*(a-.5)))*.75);
   diffuseColor.rgb=tone;`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  totalEmissiveRadiance+=vsGlow*(road*(.35+.65*smoothstep(.45,.8,vsNoise(p*.05)))+.05*(1.-k.g))*vec3(.62,.34,.13);`)
+  totalEmissiveRadiance+=vsGlow*(road*(.35+.65*smoothstep(.45,.8,vsNoise(p*.05)))+.05*(1.-k.g))*vec3(.62,.34,.13);`).replace('#include <opaque_fragment>',meltAway('vsAt.xz')+'#include <opaque_fragment>')
  };
  return m
 }
 export function createCity({scene,district,skies,invalidate}){
- let group=null,hidden=[],map=null;
+ let group=null,map=null;
  const old=skies.context.children.filter(o=>o.isMesh&&o.name!=='Atmosphere');
  function open(small){
   if(group)return;
@@ -121,15 +130,24 @@ export function createCity({scene,district,skies,invalidate}){
    o.computeBoundingSphere();add(o)
   }
   // The painted skyline of the street views gives way to the city.
-  hidden=old.filter(o=>o.visible);for(const o of hidden)o.visible=false;
-  district.river.userData.city=group;scene.add(group)
+  district.river.city=group;scene.add(group)
  }
- function update(){if(!group)return;lit.value=air.dusk*.8;glow.value=air.dusk*.85}
+ // where: 'air' for the deck and the drone, 'map' behind the map, null for the street.
+ function show(where,small){
+  if(where&&!group)open(small);
+  if(group)group.visible=!!where;
+  for(const o of old)o.visible=!(where&&group);
+  melt.value.set(where==='map'?1:0,small?1000:1150,small?1750:2300,.16);
+  if(where)update()
+ }
+ function update(){if(!group)return;const map=melt.value.x>0;
+  backdrop.value.set(air.back.r,air.back.g,air.back.b,air.sunLike?1-.36*T.MathUtils.clamp((36-air.elevation)/26,0,1):1);
+  lit.value=air.dusk*(map?.6:.8);glow.value=air.dusk*(map?.3:.85)}
  function close(){
   if(!group)return;
-  for(const o of hidden)o.visible=true;hidden=[];
-  district.river.userData.city=null;group.removeFromParent();group.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();if(o.material&&o.material!==district.river.material)o.material.dispose()});
+  for(const o of old)o.visible=true;
+  district.river.city=null;group.removeFromParent();group.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();if(o.material&&o.material!==district.river.material)o.material.dispose()});
   map.dispose();map=null;group=null
  }
- return {open,close,update,get root(){return group}}
+ return {open,show,close,update,get root(){return group}}
 }

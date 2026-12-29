@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Batch} from './geo.js';
+import {wear,wearHeader,recipes,finish} from './wear.js';
 // CC0 PBR scans. Source names retained in the asset filenames.
 // https://polyhaven.com/license   https://docs.ambientcg.com/license/
 import slabs from '../assets/ground_concrete_pavement_diff.jpg';
@@ -48,6 +49,7 @@ function map(name,src,gain){
  return texture
 }
 
+const shared=new Map();
 export function readyPaving(){return Promise.all(pending)}
 const materials=new Map();
 function material(key){
@@ -56,28 +58,31 @@ function material(key){
   slabs:['Promenade / running bond',slabs,slabsN,slabsR,[1.43,1.58,1.84],.61],
   squares:['Plaza / granite setts',squares,squaresN,squaresR,[1.31,1.45,1.65],.58],
   lawn:['Park / lawn',lawn,lawnN,lawnR,[1.21,1.19,2.14],.58],
-  road:['Road / asphalt',asphalt,asphaltN,asphaltR,[1.64,1.67,1.76],.78],
+  road:['Road / asphalt',asphalt,asphaltN,asphaltR,[1.66,1.66,1.66],.86],
+  plate:['Aggregate / granite slabs',aggregate,aggregateN,aggregateR,[1.4,1.5,1.64],.4],
   grit:['Aggregate / colour finish',aggregate,aggregateN,aggregateR,[1.4,1.5,1.64],.67]
  }[key];
- const roughness=map(name+' roughness',rough);
+ const once=(...a)=>{const k=a[1]+(a[2]||'');if(!shared.has(k))shared.set(k,map(...a));return shared.get(k)};
+ const roughness=once(name+' roughness',rough);
  // glTF uses the green channel for roughness. Reuse the same image for the
  // blue channel with a zero metallic factor, avoiding channel repacking.
  const m=new T.MeshStandardMaterial({
   name,vertexColors:true,side:T.DoubleSide,
-  map:map(name+' base color',base,gain),
-  normalMap:map(name+' normal',normal),normalScale:new T.Vector2(strength,strength),
+  map:once(name+' base color',base,gain),
+  normalMap:once(name+' normal',normal),normalScale:new T.Vector2(strength,strength),
   roughness:1,roughnessMap:roughness,metalness:0,metalnessMap:roughness
  });
  // Low-frequency variation stays legible when individual stones or blades
  // become smaller than a screen pixel in the overhead view.
  m.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec2 siteXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n siteXZ=position.xz;');
-  shader.fragmentShader='varying vec2 siteXZ;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  shader.uniforms.siteWear=wear;
+  shader.fragmentShader='varying vec2 siteXZ;\n'+wearHeader+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     vec2 p=mat2(.8660254,.5,-.5,.8660254)*siteXZ;
     float m=sin(p.x*.174+2.9*cos(p.y*.138)+1.2*sin(p.x*.241))*cos(p.y*.25+2.3*sin(p.x*.27+p.y*.09));
     float n=sin(p.x*.518+p.y*.34+1.6*m)*sin(p.y*.861+.22*p.x);
-    diffuseColor.rgb*=1.+(${key==='lawn' ? '0.21' : key==='road' ? '0.11' : '0.068'})*(m+.49*n);
-  `)
+    diffuseColor.rgb*=1.+(${key==='lawn' ? '0.12' : key==='road' ? '0.05' : '0.05'})*(m+.49*n);
+  `+recipes[key==='slabs'||key==='squares'?'stone':key]).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+finish)
  };
  if(key==='road')m.defines.WX_ROAD='';
  m.customProgramCacheKey=()=>key;
@@ -87,11 +92,11 @@ function material(key){
 // The vertical spacing is shared with the waterfront, road paint and AO.
 // The last column is the repeat period in metres, not a UV multiplier.
 const surfaces=[
- ['dry',   'grit',0xf3efe4,4.7],
+ ['dry',   'plate',0xdedad0,4.7],
  ['west',  'lawn',0xd6e0d9,3.8],
  ['shore', 'lawn',0xf5ebd4,3.1],
  ['park',  'lawn',0xf0f6ec,2.7],
- ['earth', 'grit',0xd2b998,3.6],
+ ['earth', 'grit',0xc6b397,3.6],
  ['plaza', 'squares',0xfffdfa,3.6],
  ['grass', 'lawn',0xffffff,2.25],
  ['parking','road',0xffffff,2.8],
@@ -101,9 +106,9 @@ const surfaces=[
  ['sport', 'grit',0x69b7a5,1.65],
  ['cycle', 'grit',0xadadaf,1.8],
  ['basin', 'grit',0x78cad6,2.6],
- ['works', 'grit',0xdecab2,4.1],
+ ['works', 'grit',0xcbbca6,4.1],
  ['curb',  'slabs',0xf0efea,1.8],
- ['road',  'road',0xedf2fa,2.3],
+ ['road',  'road',0xf0f0ee,2.3],
  ['rim',   'squares',0xe5e1db,2.4]
 ];
 export function createPaving(D){

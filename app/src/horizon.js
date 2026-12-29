@@ -39,6 +39,13 @@ function horizon(){
  return g
 }
 import amberURL from '../assets/sky-amber.jpg';
+// The day panorama leans to violet. Bring its blue back to that of a summer
+// noon and leave the white clouds as they are.
+const daylight=`vec3 daylight(vec3 c){
+ float l=dot(c,vec3(.25,.6,.15)),blue=smoothstep(.04,.5,(c.b-c.r)/max(.05,c.b));
+ c=mix(c,mix(vec3(l),c,.74)*vec3(.94,1.13,.99),blue);return c;
+}
+`;
 // The background samples the full panorama. A smaller copy lights the PBR
 // surfaces. This avoids creating three full-size PMREMs on a handset.
 export async function createSkies(D,renderer){
@@ -52,10 +59,10 @@ export async function createSkies(D,renderer){
  const tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
  const mixer=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{maps:{value:textures},share:{value:[1,0,0]},shift:{value:[0,0,0]},cloud:{value:new T.Color()},cover:{value:0}},
   vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 at;uniform sampler2D maps[3];uniform float share[3],shift[3],cover;uniform vec3 cloud;
+  fragmentShader:daylight+`varying vec2 at;uniform sampler2D maps[3];uniform float share[3],shift[3],cover;uniform vec3 cloud;
   void main(){
    vec3 c=vec3(0.);
-   if(share[0]>0.)c+=share[0]*textureLod(maps[0],at+vec2(shift[0],0.),0.).rgb;
+   if(share[0]>0.)c+=share[0]*daylight(textureLod(maps[0],at+vec2(shift[0],0.),0.).rgb);
    if(share[1]>0.)c+=share[1]*textureLod(maps[1],at+vec2(shift[1],0.),0.).rgb;
    if(share[2]>0.)c+=share[2]*textureLod(maps[2],at+vec2(shift[2],0.),0.).rgb;
    gl_FragColor=vec4(mix(c,cloud*(.75+.5*at.y)*smoothstep(.42,.52,at.y),cover*.9),1.);
@@ -80,7 +87,7 @@ export async function createSkies(D,renderer){
     vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*aim,1.);
     gl_Position=clip.xyww;
   }`,
-  fragmentShader:`varying vec3 aim;
+  fragmentShader:daylight+`varying vec3 aim;
   uniform sampler2D maps[3];uniform float share[3],spin[3],gain,warm,radiance,cover,stars,glow,time,veil;uniform vec3 sunVec,cloud,mist;
   float hash(vec2 p){return fract(sin(dot(p,vec2(41.31,289.17)))*4375.85);}
   float noise(vec2 p){
@@ -90,7 +97,7 @@ export async function createSkies(D,renderer){
   void main(){
    vec3 dir=normalize(aim),c=vec3(0.);
    float az=atan(dir.z,dir.x),lat=.5+asin(clamp(dir.y,-1.,1.))*.318309886;
-   if(share[0]>0.)c+=share[0]*textureLod(maps[0],vec2(.5+(az+spin[0])*.159154943,lat),0.).rgb;
+   if(share[0]>0.){vec3 d=daylight(textureLod(maps[0],vec2(.5+(az+spin[0])*.159154943,lat),0.).rgb);c+=share[0]*mix(d,vec3(.62,.72,.80),.5*exp(-max(dir.y,0.)*9.));}
    if(share[1]>0.)c+=share[1]*textureLod(maps[1],vec2(.5+(az+spin[1])*.159154943,lat),0.).rgb;
    if(share[2]>0.)c+=share[2]*textureLod(maps[2],vec2(.5+(az+spin[2])*.159154943,lat),0.).rgb;
    c*=gain;

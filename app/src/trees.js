@@ -2,6 +2,7 @@
 // Dimensions in the templates are fractions of a tree's mapped height.
 import * as T from 'three';
 import {lawn} from './turf.js';
+import {light} from './wear.js';
 import {random} from './geo.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0),tau=Math.PI*2;
 const state=new WeakMap();
@@ -118,6 +119,27 @@ function surfaces(){
  materials[1].onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
     '#include <normal_fragment_begin>\nnormal *= faceDirection;')
+  // Sun shines through thin leaves, more so when it stands behind the crown.
+  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+  {
+   float through=pow(clamp(dot(-geometryViewDir,directLight.direction),0.,1.),3.);
+   reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.2,.42)*directLight.color*(.055+.30*through);
+  }
+  #endif`)
+  .replace('#include <opaque_fragment>','outgoingLight+=siteGlow(leafAt.xz,leafAt.y)*diffuseColor.rgb*.75;\n#include <opaque_fragment>');
+  light(s);s.fragmentShader='varying vec3 leafAt;\n'+s.fragmentShader;
+  // A light breeze. The shared clock stops together with all other motion.
+  s.vertexShader='varying vec3 leafAt;uniform vec4 cityWeather;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+   vec3 stem=instanceMatrix[3].xyz;float gust=cityWeather.z*(1.+.8*cityWeather.w);
+   float push=.0045+.004*cityWeather.w;
+   transformed.x+=push*transformed.y*sin(gust*.9+stem.x*.11+transformed.y*2.);
+   transformed.xz+=push*.55*vec2(sin(gust*2.7+position.z*17.+stem.z),cos(gust*2.3+position.x*19.+stem.x));
+   leafAt=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+  #else
+   leafAt=(modelMatrix*vec4(transformed,1.)).xyz;
+  #endif`)
  };
  return materials
 }
